@@ -8,8 +8,13 @@ Stack: React + TypeScript + Vite + Tailwind (web), Node.js + Express + TypeScrip
 praditacare/
   apps/api        Express REST API, Prisma schema, migration, seed, job auto-close
   apps/web        React SPA (Vite)
-  packages/shared Model domain, enum, DTO, skema Zod, konstanta, GetSlaStatus
+  packages/shared Model domain, enum, DTO, skema Zod, aturan bisnis, konstanta, GetSlaStatus
+  deploy/         Konfigurasi menjalankan di server (Docker prod, Nginx, systemd, skrip CI)
+  docs/           Penjelasan arsitektur + bukti per tugas
+  tests/          Test aturan arsitektur lintas paket
 ```
+
+Penjelasan lengkap struktur folder dan alasannya: [`docs/ARSITEKTUR.md`](docs/ARSITEKTUR.md).
 
 ## Prasyarat
 
@@ -100,6 +105,6 @@ Tiket `RESOLVED` tanpa feedback ditutup otomatis setelah 7 hari. Job berjalan ti
 
 ## Catatan
 
-- Dokumentasi komponen, alur data, dan log perbaikan ada di `docs/PENJELASAN.md`.
+- Arsitektur folder, alur request, dan alasan pemilihannya ada di [`docs/ARSITEKTUR.md`](docs/ARSITEKTUR.md). Log error dan perbaikan ada di [`docs/PENJELASAN.md`](docs/PENJELASAN.md).
 - Endpoint tambahan di luar daftar wajib: `GET /api/tickets/:Id/assignees` (daftar staf unit untuk dropdown assign, karena `/api/users` khusus admin) dan `GET /api/health`.
 - Tabel tambahan `TicketSequence` menyimpan nomor urut tiket per tahun agar format `PC-YYYY-NNNNNN` aman dari tabrakan.
