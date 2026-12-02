@@ -15,6 +15,7 @@ import { TicketRoutes } from "./routes/TicketRoutes.js";
 import { UnitRoutes } from "./routes/UnitRoutes.js";
 import { UserRoutes } from "./routes/UserRoutes.js";
 import { CheckHealth } from "./services/Health.js";
+import { CacheControlFor, IsStaticFileRequest } from "./services/StaticFiles.js";
 
 export function CreateApp() {
   const app = express();
@@ -40,8 +41,18 @@ export function CreateApp() {
   if (Config.WebDistDir) {
     // Mode deploy: web hasil `npm run build` disajikan dari port yang sama dengan API.
     const webDir = Config.WebDistDir;
-    app.use(express.static(webDir, { index: false, maxAge: "1h" }));
-    app.get(/.*/, (_req, res) => res.sendFile(path.join(webDir, "index.html")));
+    app.use(
+      express.static(webDir, {
+        index: false,
+        setHeaders: (res, filePath) => res.setHeader("Cache-Control", CacheControlFor(path.relative(webDir, filePath)))
+      })
+    );
+    app.get(/.*/, (req, res) => {
+      // File yang tidak ada (mis. chunk JS versi lama setelah redeploy) harus 404, bukan index.html 200.
+      if (IsStaticFileRequest(req.path)) return res.status(404).type("text/plain").send("File tidak ditemukan");
+      res.setHeader("Cache-Control", "no-cache");
+      res.sendFile(path.join(webDir, "index.html"));
+    });
   }
   app.use(ErrorHandler);
   return app;
