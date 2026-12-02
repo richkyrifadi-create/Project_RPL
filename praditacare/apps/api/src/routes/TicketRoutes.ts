@@ -16,6 +16,7 @@ import {
   CountsAsFirstResponse,
   CreateCommentSchema,
   CreateTicketSchema,
+  EscapeLike,
   FeedbackSchema,
   FinalStatuses,
   IdParamSchema,
@@ -78,14 +79,16 @@ TicketRoutes.get(
     if (query.From) filters.push({ CreatedAt: { gte: JakartaStart(query.From) } });
     if (query.To) filters.push({ CreatedAt: { lte: JakartaEnd(query.To) } });
     if (query.Keyword) {
+      // % dan _ dicari sebagai karakter biasa, bukan wildcard LIKE.
+      const keyword = EscapeLike(query.Keyword);
       const content: Prisma.TicketWhereInput[] = [
-        { Title: { contains: query.Keyword } },
-        { Description: { contains: query.Keyword } },
-        { Location: { contains: query.Keyword } }
+        { Title: { contains: keyword } },
+        { Description: { contains: keyword } },
+        { Location: { contains: keyword } }
       ];
       filters.push({
         OR: [
-          { TicketNumber: { contains: query.Keyword } },
+          { TicketNumber: { contains: keyword } },
           ...(user.Role === "ADMIN" ? content.map((c) => ({ ...c, Category: { IsConfidential: false } })) : content)
         ]
       });

@@ -24,7 +24,7 @@ Akun demo (bila `SEED_DEMO_DATA=true`), password semua `Pradita123!`: `budi@stud
 | [`deploy/docker-compose.prod.yml`](../../deploy/docker-compose.prod.yml) | Stack MariaDB + app + Nginx, healthcheck, volume data dan upload |
 | [`deploy/docker/entrypoint.sh`](../../deploy/docker/entrypoint.sh) | Saat container menyala: tunggu DB, `prisma migrate deploy`, seed demo opsional, nyalakan server |
 | [`deploy/.env.production.example`](../../deploy/.env.production.example) | Contoh konfigurasi Docker (IP, secret, password DB) |
-| [`deploy/nginx/praditacare-docker.conf`](../../deploy/nginx/praditacare-docker.conf) | Nginx di Docker: HTTP→HTTPS, `/` → `/praditacare/`, proxy `/praditacare/` ke app |
+| [`deploy/nginx/praditacare-docker.conf`](../../deploy/nginx/praditacare-docker.conf) | Template Nginx di Docker (port HTTPS dari `HTTPS_PORT`): HTTP→HTTPS, `/` → `/praditacare/`, proxy `/praditacare/` ke app |
 | [`deploy/nginx/praditacare-host.conf`](../../deploy/nginx/praditacare-host.conf) | Nginx di host untuk cara tanpa Docker |
 | [`deploy/systemd/praditacare.service`](../../deploy/systemd/praditacare.service), [`deploy/.env.systemd.example`](../../deploy/.env.systemd.example) | Service systemd + contoh `.env` produksi |
 | [`deploy/scripts/buat-sertifikat.sh`](../../deploy/scripts/buat-sertifikat.sh) | Sertifikat HTTPS self-signed untuk IP/domain |

@@ -5,6 +5,7 @@ import helmet from "helmet";
 import { Authenticate, RequireRole } from "./middleware/Auth.js";
 import { ErrorHandler, NotFoundHandler } from "./middleware/ErrorHandler.js";
 import { RequestLogger } from "./middleware/RequestLogger.js";
+import { prisma } from "./Prisma.js";
 import { Config } from "./Config.js";
 import { AttachmentRoutes } from "./routes/AttachmentRoutes.js";
 import { AuthRoutes } from "./routes/AuthRoutes.js";
@@ -13,6 +14,8 @@ import { DashboardRoutes } from "./routes/DashboardRoutes.js";
 import { TicketRoutes } from "./routes/TicketRoutes.js";
 import { UnitRoutes } from "./routes/UnitRoutes.js";
 import { UserRoutes } from "./routes/UserRoutes.js";
+import { CheckHealth } from "./services/Health.js";
+import { CacheControlFor, IsStaticFileRequest } from "./services/StaticFiles.js";
 
 export function CreateApp() {
   const app = express();
@@ -22,7 +25,11 @@ export function CreateApp() {
   app.use(RequestLogger);
   app.use(cors({ origin: Config.CorsOrigin }));
   app.use(express.json({ limit: "1mb" }));
-  app.get("/api/health", (_req, res) => res.json({ Status: "OK" }));
+  // Health ikut memeriksa database: 503 bila database tidak terjangkau (container ditandai unhealthy).
+  app.get("/api/health", async (_req, res) => {
+    const health = await CheckHealth(() => prisma.$queryRaw`SELECT 1`);
+    res.status(health.HttpStatus).json(health.Body);
+  });
   app.use("/api/auth", AuthRoutes);
   app.use("/api/units", Authenticate, UnitRoutes);
   app.use("/api/categories", Authenticate, CategoryRoutes);
@@ -34,8 +41,18 @@ export function CreateApp() {
   if (Config.WebDistDir) {
     // Mode deploy: web hasil `npm run build` disajikan dari port yang sama dengan API.
     const webDir = Config.WebDistDir;
-    app.use(express.static(webDir, { index: false, maxAge: "1h" }));
-    app.get(/.*/, (_req, res) => res.sendFile(path.join(webDir, "index.html")));
+    app.use(
+      express.static(webDir, {
+        index: false,
+        setHeaders: (res, filePath) => res.setHeader("Cache-Control", CacheControlFor(path.relative(webDir, filePath)))
+      })
+    );
+    app.get(/.*/, (req, res) => {
+      // File yang tidak ada (mis. chunk JS versi lama setelah redeploy) harus 404, bukan index.html 200.
+      if (IsStaticFileRequest(req.path)) return res.status(404).type("text/plain").send("File tidak ditemukan");
+      res.setHeader("Cache-Control", "no-cache");
+      res.sendFile(path.join(webDir, "index.html"));
+    });
   }
   app.use(ErrorHandler);
   return app;

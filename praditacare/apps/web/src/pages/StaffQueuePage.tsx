@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  DateRangeError,
   FormatDateTime,
   GetRemainingText,
   TicketPriorityLabels,
@@ -43,7 +44,12 @@ export function StaffQueuePage() {
   }, [isAdmin]);
 
   useEffect(() => {
+    if (filters.From && filters.To && filters.From > filters.To) {
+      setError(DateRangeError);
+      return;
+    }
     setData(null);
+    setError(null);
     const activeOnly = tab !== "all" && !filters.Status;
     Api.Get<PagedResponse<Ticket>>("/tickets", {
       ...filters,
@@ -143,7 +149,7 @@ export function StaffQueuePage() {
       {error && <Alert>{error}</Alert>}
       <div className="card overflow-hidden">
         {!data ? (
-          <Spinner />
+          error ? <p className="px-6 py-14 text-center text-sm text-slate-500">Data belum dapat dimuat.</p> : <Spinner />
         ) : data.Items.length === 0 ? (
           <EmptyState Title="Tidak ada tiket" Description="Tidak ada tiket yang cocok dengan tab dan filter saat ini." />
         ) : (

@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Pesan bawaan Zod (tipe salah, angka di luar batas, pilihan tidak valid) dalam bahasa Indonesia, bukan Inggris.
+z.config(z.locales.id());
+
 export const BooleanLike = z.preprocess((value) => {
   if (typeof value === "string") return value === "true" || value === "1" || value === "on";
   return value;

@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { Router } from "express";
-import { CreateUserSchema, IdParamSchema, ResetPasswordSchema, UpdateUserSchema, UserListQuerySchema } from "@praditacare/shared";
+import { CreateUserSchema, EscapeLike, IdParamSchema, ResetPasswordSchema, UpdateUserSchema, UserListQuerySchema } from "@praditacare/shared";
 import type { z } from "zod";
 import { HttpError, NotFound } from "../HttpError.js";
 import { GetAuthUser } from "../middleware/Auth.js";
@@ -28,12 +28,13 @@ UserRoutes.get(
   "/",
   Handle(async (req, res) => {
     const query = UserListQuerySchema.parse(req.query);
+    const keyword = query.Keyword ? EscapeLike(query.Keyword) : "";
     const users = await prisma.user.findMany({
       where: {
         Role: query.Role,
         UnitId: query.UnitId,
-        ...(query.Keyword
-          ? { OR: [{ Name: { contains: query.Keyword } }, { Email: { contains: query.Keyword } }, { StudentNumber: { contains: query.Keyword } }] }
+        ...(keyword
+          ? { OR: [{ Name: { contains: keyword } }, { Email: { contains: keyword } }, { StudentNumber: { contains: keyword } }] }
           : {})
       },
       include: { Unit: true },

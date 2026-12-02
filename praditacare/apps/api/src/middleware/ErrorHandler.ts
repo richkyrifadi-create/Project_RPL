@@ -6,6 +6,7 @@ import type { ErrorResponse } from "@praditacare/shared";
 import { Config } from "../Config.js";
 import { HttpError } from "../HttpError.js";
 import { Log, SafeErrorFields } from "../security/SafeLog.js";
+import { DuplicateMessage } from "./DuplicateMessages.js";
 import { GetUploadedFiles, RemoveUploadedFiles } from "./Upload.js";
 
 /** Kode Prisma untuk database tidak terjangkau, timeout, atau koneksi ditutup server. */
@@ -38,8 +39,7 @@ export function ErrorHandler(err: unknown, req: Request, res: Response<ErrorResp
     return res.status(400).json({ Message: err.message });
   }
   if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-    const target = (err.meta?.target as string | string[] | undefined) ?? "";
-    return res.status(409).json({ Message: `Data sudah digunakan: ${Array.isArray(target) ? target.join(", ") : target}` });
+    return res.status(409).json(DuplicateMessage(err.meta?.target));
   }
   if (err instanceof SyntaxError && "body" in err) return res.status(400).json({ Message: "Format JSON tidak valid" });
   if ((err as { type?: string }).type === "entity.too.large") return res.status(413).json({ Message: "Data yang dikirim terlalu besar" });

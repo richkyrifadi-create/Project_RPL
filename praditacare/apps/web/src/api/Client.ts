@@ -1,4 +1,4 @@
-import type { ErrorResponse } from "@praditacare/shared";
+import { DefaultErrorMessage, type ErrorResponse } from "@praditacare/shared";
 
 export const TokenKey = "praditacare.token";
 
@@ -54,7 +54,8 @@ async function Request(path: string, init: RequestInit = {}): Promise<Response> 
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as ErrorResponse | null;
     if (response.status === 401 && token) unauthorizedHandler?.();
-    throw new ApiError(response.status, body?.Message ?? `Terjadi kesalahan (${response.status})`, body?.Errors);
+    // Body bukan JSON (mis. halaman error HTML dari Nginx): pakai pesan yang dapat dipahami pengguna.
+    throw new ApiError(response.status, body?.Message ?? DefaultErrorMessage(response.status), body?.Errors);
   }
   return response;
 }

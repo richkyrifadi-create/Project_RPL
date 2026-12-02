@@ -86,7 +86,7 @@ Untuk server sungguhan (VPS/kampus): jalankan langkah yang sama di server, pasan
 | --- | --- |
 | Development (`npm run dev`) | http://localhost:5173 |
 | Production (`npm start`) | http://localhost:4000 |
-| Cek API hidup | http://localhost:4000/api/health → `{"Status":"OK"}` |
+| Cek API hidup | http://localhost:4000/api/health → `{"Status":"OK","Database":"UP"}` (503 bila database mati) |
 
 Akun demo dari seed, semua password **`Pradita123!`** (halaman login juga punya tombol akun demo):
 
