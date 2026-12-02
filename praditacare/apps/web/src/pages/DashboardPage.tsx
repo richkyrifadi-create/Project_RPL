@@ -28,6 +28,8 @@ export function DashboardPage() {
       return;
     }
     setData(null);
+    // Hapus error lama: kalau permintaan ini berhasil, alert dari kegagalan sebelumnya tidak boleh tertinggal.
+    setError(null);
     Api.Get<DashboardResponse>("/dashboard", { From: from, To: to, UnitId: unitId })
       .then((d) => {
         setData(d);
@@ -62,7 +64,7 @@ export function DashboardPage() {
       </div>
       {error && <Alert>{error}</Alert>}
       {!data ? (
-        <Spinner />
+        error ? null : <Spinner />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
