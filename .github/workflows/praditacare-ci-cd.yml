@@ -1,0 +1,172 @@
+# Pipeline PraditaCare (tugas P11): unit test -> build -> deploy -> live.
+# Aturan gating: build hanya jalan bila SEMUA unit test lulus (minimal 200),
+# deploy hanya jalan bila build berhasil. Satu test gagal = pipeline merah, deploy di-skip.
+name: PraditaCare CI/CD
+
+on:
+  push:
+    branches: [main, "v1.0", "v1.0_dev", "v1.1", "v1.1_dev", "p11/**"]
+    paths: ["praditacare/**", ".github/workflows/praditacare-ci-cd.yml"]
+  pull_request:
+    branches: [main, "v1.0", "v1.0_dev", "v1.1"]
+    paths: ["praditacare/**", ".github/workflows/praditacare-ci-cd.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: praditacare-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MIN_UNIT_TESTS: 200
+  IMAGE: praditacare-app
+
+defaults:
+  run:
+    working-directory: praditacare
+
+jobs:
+  unit-test:
+    name: 1. Unit test (min. 200, semua harus lulus)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      total: ${{ steps.summary.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: praditacare/package-lock.json
+      - name: Install dependency
+        run: npm ci --no-fund --no-audit
+      - name: Build paket shared
+        run: npm run build:shared
+      - name: Jalankan unit test (vitest)
+        run: npx vitest run --reporter=verbose --reporter=json --outputFile.json=test-results.json
+      - name: Ringkasan dan cek jumlah test
+        id: summary
+        if: always()
+        run: node deploy/ci/ringkasan-test.mjs test-results.json "$MIN_UNIT_TESTS"
+      - name: Simpan hasil test
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-unit-test
+          path: praditacare/test-results.json
+          if-no-files-found: ignore
+
+  build:
+    name: 2. Build (typecheck, web, image Docker)
+    needs: unit-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: praditacare/package-lock.json
+      - name: Install dependency
+        run: npm ci --no-fund --no-audit
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build aplikasi (shared, api, web dengan base /praditacare/)
+        run: VITE_BASE_PATH=/praditacare/ npm run build
+      - name: Build image Docker
+        run: |
+          docker build --build-arg VITE_BASE_PATH=/praditacare/ -t "$IMAGE:${GITHUB_SHA::7}" -t "$IMAGE:latest" .
+          docker image ls "$IMAGE"
+      - name: Simpan image sebagai artifact
+        run: docker save "$IMAGE:latest" | gzip -1 > /tmp/praditacare-image.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: praditacare-image
+          path: /tmp/praditacare-image.tar.gz
+          retention-days: 3
+
+  deploy:
+    name: 3. Deploy dan cek live
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging-p11
+    env:
+      VM_HOST: ${{ secrets.VM_HOST }}
+      VM_USER: ${{ secrets.VM_USER }}
+      VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: praditacare-image
+          path: /tmp
+      - name: Muat image hasil build
+        run: gunzip -c /tmp/praditacare-image.tar.gz | docker load
+      - name: Siapkan konfigurasi staging (secret acak, sertifikat self-signed)
+        run: |
+          cat > deploy/.env <<ENV
+          PUBLIC_HOST=localhost
+          BASE_PATH=/praditacare/
+          JWT_SECRET=$(openssl rand -hex 48)
+          DB_PASSWORD=$(openssl rand -hex 16)
+          DB_ROOT_PASSWORD=$(openssl rand -hex 16)
+          SEED_DEMO_DATA=true
+          HTTP_PORT=80
+          HTTPS_PORT=443
+          ENV
+          bash deploy/scripts/buat-sertifikat.sh localhost
+      - name: Deploy stack (MariaDB + app + Nginx)
+        run: docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --no-build --wait --wait-timeout 300
+      - name: Cek live (smoke test end-to-end lewat Nginx)
+        run: bash deploy/scripts/cek-online.sh https://localhost/praditacare | tee cek-online.txt
+      - name: Screenshot aplikasi live
+        if: always()
+        run: |
+          google-chrome --headless=new --no-sandbox --ignore-certificate-errors --hide-scrollbars \
+            --window-size=1280,800 --virtual-time-budget=8000 \
+            --screenshot="$PWD/live-login.png" https://localhost/praditacare/login || true
+      - name: Ringkasan deploy
+        if: always()
+        run: |
+          {
+            echo "## 🚀 Deploy staging (runner GitHub Actions)"
+            echo
+            echo "Image: \`$IMAGE:${GITHUB_SHA::7}\`, alamat: \`https://localhost/praditacare/\`"
+            echo
+            echo '```'
+            cat cek-online.txt 2>/dev/null || echo "cek-online tidak berjalan"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Log container bila gagal
+        if: failure()
+        run: docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env logs --tail 80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bukti-live
+          path: |
+            praditacare/cek-online.txt
+            praditacare/live-login.png
+          if-no-files-found: ignore
+      # Deploy ke VM sungguhan (Azure) hanya bila secret VM_HOST, VM_USER, VM_SSH_KEY sudah diisi di Settings > Secrets.
+      - name: Deploy ke VM (Azure) lewat SSH
+        if: env.VM_HOST != '' && env.VM_USER != '' && env.VM_SSH_KEY != ''
+        working-directory: .
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/id_vm && chmod 600 ~/.ssh/id_vm
+          ssh-keyscan -H "$VM_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_vm "$VM_USER@$VM_HOST" "set -e
+            cd ~/Project_RPL && git fetch origin '$GITHUB_REF_NAME' && git checkout '$GITHUB_REF_NAME' && git reset --hard 'origin/$GITHUB_REF_NAME'
+            cd praditacare && docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build --wait
+            bash deploy/scripts/cek-online.sh https://$VM_HOST/praditacare"
+      - name: Deploy ke VM dilewati (secret belum diisi)
+        if: env.VM_HOST == '' || env.VM_USER == '' || env.VM_SSH_KEY == ''
+        run: echo "::notice title=Deploy VM dilewati::Secret VM_HOST/VM_USER/VM_SSH_KEY belum diisi. Aplikasi live di staging runner (lihat artifact bukti-live)."
