@@ -55,8 +55,11 @@ services:
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
+    environment:
+      # Dipakai template Nginx untuk redirect HTTP -> HTTPS ke port yang benar.
+      HTTPS_PORT: ${HTTPS_PORT:-443}
     volumes:
-      - ./nginx/praditacare-docker.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/praditacare-docker.conf:/etc/nginx/templates/default.conf.template:ro
       - ./nginx/certs:/etc/nginx/certs:ro
 
 volumes:
