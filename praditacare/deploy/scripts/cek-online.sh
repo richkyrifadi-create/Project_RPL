@@ -31,5 +31,6 @@ cek "Login akun demo $EMAIL"                     "ada" "$([ -n "$TOKEN" ] && ech
 cek "Daftar tiket dengan token (200)"            "200" "$(code -H "Authorization: Bearer $TOKEN" "$BASE/api/tickets")"
 cek "Header keamanan HSTS ada"                   "ya" "$(curl -k -sI "$BASE/" | grep -qi '^strict-transport-security' && echo ya || echo tidak)"
 cek "Versi Nginx disembunyikan"                  "ya" "$(curl -k -sI "$BASE/" | grep -i '^server:' | grep -qv '[0-9]' && echo ya || echo tidak)"
+cek "Versi Nginx disembunyikan di port HTTP" "ya" "$(curl -k -sI "$HTTP_ORIGIN/praditacare/" | grep -i '^server:' | grep -qv '[0-9]' && echo ya || echo tidak)"
 echo "Hasil: $PASS PASS, $FAIL FAIL"
 [ "$FAIL" -eq 0 ]
