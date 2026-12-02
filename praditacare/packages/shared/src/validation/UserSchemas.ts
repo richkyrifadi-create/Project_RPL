@@ -7,7 +7,14 @@ export const LoginSchema = z.object({
   Password: z.string({ error: "Password wajib diisi" }).min(1, "Password wajib diisi")
 });
 
-export const PasswordRule = z.string({ error: "Password wajib diisi" }).min(8, "Password minimal 8 karakter");
+/** bcrypt hanya memakai 72 byte pertama; sisanya dibuang diam-diam, jadi password baru dibatasi 72 byte (issue #23). */
+export const PasswordMaxBytes = 72;
+export const PasswordByteLength = (value: string) => new TextEncoder().encode(value).length;
+
+export const PasswordRule = z
+  .string({ error: "Password wajib diisi" })
+  .min(8, "Password minimal 8 karakter")
+  .refine((value) => PasswordByteLength(value) <= PasswordMaxBytes, `Password maksimal ${PasswordMaxBytes} karakter (huruf non-Latin/emoji dihitung lebih dari 1)`);
 
 export const ChangePasswordSchema = z
   .object({

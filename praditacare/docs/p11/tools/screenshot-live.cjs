@@ -1,0 +1,14 @@
+const { chromium } = require('playwright');
+const out = process.argv[2], B = 'https://localhost/praditacare';
+(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:1366,height:800},deviceScaleFactor:2,ignoreHTTPSErrors:true});
+await p.goto(B+'/login',{waitUntil:'networkidle'});await p.waitForTimeout(800);
+await p.screenshot({path:out+'/06-live-login.png'});
+await p.fill('#email','budi@student.pradita.ac.id');await p.fill('#password','Pradita123!');
+await p.click('button[type=submit]');await p.waitForLoadState('networkidle');await p.waitForTimeout(1500);
+await p.screenshot({path:out+'/07-live-tiket-saya.png'});
+await p.goto(B+'/akun',{waitUntil:'networkidle'});await p.waitForTimeout(800);
+const pw=p.locator('input[type=password]');await pw.nth(0).fill('Pradita123!');await pw.nth(1).fill('A'.repeat(73));
+await p.getByRole('button',{name:/simpan|ganti|ubah/i}).first().click();await p.waitForTimeout(1000);
+await p.screenshot({path:out+'/08-live-bug23-password-73-ditolak.png'});
+console.log(p.url(), await p.locator('body').innerText().then(t=>t.slice(0,400)));await b.close();})();
