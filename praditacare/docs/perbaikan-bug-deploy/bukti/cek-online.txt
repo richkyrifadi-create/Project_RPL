@@ -1,0 +1,17 @@
+Cek deploy: https://localhost:8443/praditacare  (2026-12-02 11:34:13 UTC)
+PASS  HTTP dialihkan ke HTTPS
+PASS  Redirect HTTP menuju alamat HTTPS yang benar
+PASS  Root / dialihkan ke /praditacare/
+PASS  /praditacare tanpa garis miring dialihkan
+PASS  Halaman utama /praditacare/ (200)
+PASS  HTML memuat aset dari /praditacare/assets/
+PASS  File JavaScript aplikasi termuat
+PASS  Route React langsung (/praditacare/login)
+PASS  API health + database (/praditacare/api/health)
+PASS  API tanpa token ditolak (401)
+PASS  Login akun demo budi@student.pradita.ac.id
+PASS  Daftar tiket dengan token (200)
+PASS  Header keamanan HSTS ada
+PASS  Versi Nginx disembunyikan
+PASS  Versi Nginx disembunyikan di port HTTP
+Hasil: 15 PASS, 0 FAIL

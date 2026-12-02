@@ -1,0 +1,28 @@
+Verifikasi bug pasca-deploy: https://localhost:8443/praditacare  (2026-12-02T11:32:48.222Z)
+PASS  #10 Header Server port HTTP tanpa versi  -> nginx
+PASS  #9 HTTP -> HTTPS mempertahankan port 8443  -> https://localhost:8443/praditacare/
+PASS  #9 Redirect / relatif (port tidak hilang)  -> /praditacare/
+PASS  #9 Redirect /praditacare relatif (port tidak hilang)  -> /praditacare/
+PASS  #8 Health normal: 200 + Database UP
+PASS  #11 Chunk JS lama -> 404 (bukan index.html)  -> 404 text/plain; charset=utf-8
+PASS  #11 /favicon.ico yang tidak ada -> 404  -> 404
+PASS  #11 Aset ber-hash di-cache immutable  -> public, max-age=31536000, immutable
+PASS  #11 Route React tetap index.html, no-cache  -> no-cache
+PASS  #11 favicon.svg tersedia lewat sub-path
+PASS  #12 Nama lampiran tersimpan utuh  -> Foto kerusakan – ruang 301 (é).png
+PASS  #12 Header unduhan memakai nama UTF-8 yang benar  -> attachment; filename="Foto kerusakan ? ruang 301 (é).png"; filename*=UTF-8''Foto%20kerusakan%20%E2%80%93%20ruang%20301%20%28%C3%A9%29.png
+PASS  #13 Nomor tiket memakai tahun WIB  -> PC-2026-000015
+PASS  #14 Pesan validasi PageSize=0 berbahasa Indonesia  -> Terlalu kecil: diharapkan number menjadi >=1
+PASS  #14 Pesan validasi Id bukan angka berbahasa Indonesia  -> Input tidak valid: diharapkan number, diterima NaN
+PASS  #15 /dashboard Dari > Sampai ditolak 422  -> 422 Tanggal awal tidak boleh setelah tanggal akhir
+PASS  #15 /tickets Dari > Sampai ditolak 422  -> 422 Tanggal awal tidak boleh setelah tanggal akhir
+PASS  #16 Kode unit duplikat -> pesan ramah + field Code  -> {"Message":"Kode unit sudah digunakan","Errors":{"Code":["Kode unit sudah digunakan"]}}
+PASS  #16 Email duplikat -> 'Email sudah terdaftar'  -> {"Message":"Email sudah terdaftar","Errors":{"Email":["Email sudah terdaftar"]}}
+PASS  #17 Keyword '%' tidak mengembalikan semua tiket
+PASS  #17 Keyword 'nama_file' tidak cocok dengan 'nama file'
+PASS  #17 Pencarian normal tetap jalan
+PASS  #17 Pencarian user '%' tidak mengembalikan semua user  -> 0
+PASS  #21 cek-online.sh: semua cek PASS dengan port kustom  -> Hasil: 15 PASS, 0 FAIL
+PASS  #8 Database mati: health 503 + Database DOWN  -> 503
+PASS  #7 App dibuat ulang (IP berubah), Nginx tanpa restart tetap 200  -> 172.18.0.4 -> 172.18.0.7, status 200
+Hasil: 26 PASS, 0 FAIL
