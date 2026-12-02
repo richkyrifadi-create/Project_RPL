@@ -23,7 +23,7 @@ cek "HTML memuat aset dari /praditacare/assets/" "ya" "$(echo "$HTML" | grep -q 
 ASSET=$(echo "$HTML" | grep -o '/praditacare/assets/[^"]*\.js' | head -1)
 cek "File JavaScript aplikasi termuat"           "200" "$(code "$ORIGIN$ASSET")"
 cek "Route React langsung (/praditacare/login)"  "200" "$(code "$BASE/login")"
-cek "API health /praditacare/api/health"         '{"Status":"OK"}' "$(curl -k -s "$BASE/api/health")"
+cek "API health + database (/praditacare/api/health)" '{"Status":"OK","Database":"UP"}' "$(curl -k -s "$BASE/api/health")"
 cek "API tanpa token ditolak (401)"              "401" "$(code "$BASE/api/tickets")"
 TOKEN=$(curl -k -s -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \
   -d "{\"Email\":\"$EMAIL\",\"Password\":\"$PASSWORD\"}" | sed -n 's/.*"AccessToken":"\([^"]*\)".*/\1/p')
