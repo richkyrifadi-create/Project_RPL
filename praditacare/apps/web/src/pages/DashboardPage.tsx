@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { DashboardResponse, Unit } from "@praditacare/shared";
+import { DateRangeError, type DashboardResponse, type Unit } from "@praditacare/shared";
 import { Api, ApiError } from "../api/Client";
 import { UseAuth } from "../auth/AuthContext";
 import { Alert, EmptyState, Spinner, StatCard } from "../components/Ui";
@@ -23,6 +23,10 @@ export function DashboardPage() {
   }, [isAdmin]);
 
   useEffect(() => {
+    if (from && to && from > to) {
+      setError(DateRangeError);
+      return;
+    }
     setData(null);
     Api.Get<DashboardResponse>("/dashboard", { From: from, To: to, UnitId: unitId })
       .then((d) => {

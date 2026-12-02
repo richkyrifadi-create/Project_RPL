@@ -14,6 +14,12 @@ export const LocationField = z
   .refine((value) => value === null || value.length >= LocationMinLength, `Lokasi minimal ${LocationMinLength} karakter`)
   .refine((value) => value === null || value.length <= LocationMaxLength, `Lokasi maksimal ${LocationMaxLength} karakter`);
 
+/** Rentang tanggal (YYYY-MM-DD) tidak boleh terbalik: Dari > Sampai selalu menghasilkan 0 data tanpa penjelasan. */
+export const DateRangeError = "Tanggal awal tidak boleh setelah tanggal akhir";
+const CheckDateRange = (data: { From?: string; To?: string }, ctx: z.RefinementCtx) => {
+  if (data.From && data.To && data.From > data.To) ctx.addIssue({ code: "custom", message: DateRangeError, path: ["To"] });
+};
+
 export const CreateTicketSchema = z.object({
   Title: RequiredText("Judul", 5, 200),
   Description: RequiredText("Deskripsi", 10, 5000),
@@ -36,7 +42,7 @@ export const TicketListQuerySchema = z.object({
   SortBy: z.enum(["DueAt", "CreatedAt"]).default("CreatedAt"),
   Page: z.coerce.number().int().min(1).default(1),
   PageSize: z.coerce.number().int().min(1).max(100).default(20)
-});
+}).superRefine(CheckDateRange);
 
 export const AssignTicketSchema = z.object({
   AssigneeId: z.coerce.number().int().positive().nullable()
@@ -85,4 +91,4 @@ export const DashboardQuerySchema = z.object({
   From: z.string().date("Tanggal awal tidak valid").optional(),
   To: z.string().date("Tanggal akhir tidak valid").optional(),
   UnitId: z.coerce.number().int().positive().optional()
-});
+}).superRefine(CheckDateRange);

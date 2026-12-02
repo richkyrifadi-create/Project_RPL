@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  DateRangeError,
   FormatDateTime,
   GetRemainingText,
   TicketPriorityLabels,
@@ -43,6 +44,10 @@ export function StaffQueuePage() {
   }, [isAdmin]);
 
   useEffect(() => {
+    if (filters.From && filters.To && filters.From > filters.To) {
+      setError(DateRangeError);
+      return;
+    }
     setData(null);
     const activeOnly = tab !== "all" && !filters.Status;
     Api.Get<PagedResponse<Ticket>>("/tickets", {
