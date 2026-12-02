@@ -37,3 +37,4 @@ export * from "./rules/PrivacyRules.js";
 export * from "./rules/UploadRules.js";
 export * from "./rules/FileSignatureRules.js";
 export * from "./utils/BasePath.js";
+export * from "./utils/EscapeLike.js";
