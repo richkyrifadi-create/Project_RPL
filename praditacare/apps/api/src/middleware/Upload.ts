@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { NextFunction, Request, Response } from "express";
 import multer from "multer";
-import { FileSignatureLength, IsFileContentValid, SanitizeFileName, UploadLimits } from "@praditacare/shared";
+import { FileSignatureLength, IsFileContentValid, JakartaYearMonth, SanitizeFileName, UploadLimits } from "@praditacare/shared";
 import { Config } from "../Config.js";
 import { HttpError } from "../HttpError.js";
 import { Log } from "../security/SafeLog.js";
@@ -11,8 +11,8 @@ import { MultipartOptions } from "./MultipartOptions.js";
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    const now = new Date();
-    const folder = path.join(Config.UploadDir, String(now.getUTCFullYear()), String(now.getUTCMonth() + 1).padStart(2, "0"));
+    const { Year, Month } = JakartaYearMonth(new Date());
+    const folder = path.join(Config.UploadDir, String(Year), String(Month).padStart(2, "0"));
     fs.mkdirSync(folder, { recursive: true });
     cb(null, folder);
   },

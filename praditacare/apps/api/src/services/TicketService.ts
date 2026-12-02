@@ -1,5 +1,5 @@
 import type { Prisma, TicketStatus } from "@prisma/client";
-import { FinalStatuses, FormatTicketNumber, StatusTimestampsFor } from "@praditacare/shared";
+import { FinalStatuses, FormatTicketNumber, JakartaYearMonth, StatusTimestampsFor } from "@praditacare/shared";
 import { Conflict, Forbidden, NotFound } from "../HttpError.js";
 import { prisma } from "../Prisma.js";
 import type { AuthUser } from "../types/express.js";
@@ -29,7 +29,8 @@ export function EnsureNotFinal(ticket: { Status: TicketStatus }) {
 }
 
 export async function NextTicketNumber(tx: Prisma.TransactionClient, now: Date): Promise<string> {
-  const year = now.getUTCFullYear();
+  // Tahun menurut WIB: tiket 1 Januari 00.00-06.59 WIB tidak boleh masuk urutan tahun sebelumnya.
+  const year = JakartaYearMonth(now).Year;
   await tx.$executeRaw`INSERT INTO TicketSequence (Year, LastNumber) VALUES (${year}, 1) ON DUPLICATE KEY UPDATE LastNumber = LastNumber + 1`;
   const sequence = await tx.ticketSequence.findUniqueOrThrow({ where: { Year: year } });
   return FormatTicketNumber(year, sequence.LastNumber);

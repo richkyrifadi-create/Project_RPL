@@ -20,3 +20,9 @@ export function FormatDate(value: string | Date | null | undefined): string {
 export function ToJakartaDateInput(value: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: AppTimeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(value);
 }
+
+/** Tahun dan bulan menurut waktu kampus (WIB), bukan UTC server. Dipakai untuk nomor tiket dan folder upload. */
+export function JakartaYearMonth(value: Date): { Year: number; Month: number } {
+  const [year, month] = ToJakartaDateInput(value).split("-").map(Number);
+  return { Year: year, Month: month };
+}
