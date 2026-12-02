@@ -1,0 +1,140 @@
+
+ RUN  v4.1.12 /home/user/repo/praditacare
+
+ ✓ packages/shared/src/utils/FormatDate.test.ts (4 tests) 18ms
+ ✓ apps/api/src/services/Health.test.ts (3 tests) 25ms
+ ✓ apps/api/src/middleware/MultipartOptions.test.ts (3 tests) 64ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts (9 tests) 13ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts (20 tests) 20ms
+ ✓ packages/shared/src/validation/Common.test.ts (11 tests) 10ms
+ ✓ apps/api/src/middleware/Auth.test.ts (6 tests) 9ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts (10 tests) 10ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts (10 tests) 10ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts (9 tests) 10ms
+ ❯ packages/shared/src/validation/PasswordRule.test.ts (7 tests | 5 failed) 16ms
+     ✓ tepat 72 karakter ASCII masih diterima 2ms
+     × 73 karakter ASCII ditolak dengan pesan berbahasa Indonesia 3ms
+     × panjang dihitung dalam byte: 25 emoji (100 byte) ditolak walau hanya 25 karakter 4ms
+     × huruf beraksen dihitung 2 byte: 36 x 'é' (72 byte) diterima, 37 ditolak 1ms
+     ✓ batas minimal 8 karakter tetap berlaku 1ms
+     × berlaku juga saat admin membuat user dan mereset password 3ms
+     × berlaku saat pengguna mengganti password sendiri (error di field NewPassword) 1ms
+ ✓ apps/api/src/middleware/ErrorHandler.test.ts (8 tests) 11ms
+ ✓ packages/shared/src/validation/ValidationLocale.test.ts (4 tests) 8ms
+ ✓ apps/api/src/security/SafeLog.test.ts (8 tests) 11ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts (9 tests) 9ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts (22 tests) 8ms
+ ✓ packages/shared/src/utils/BasePath.test.ts (4 tests) 4ms
+ ✓ packages/shared/src/validation/DateRange.test.ts (3 tests) 9ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts (11 tests) 7ms
+ ✓ packages/shared/src/constants/Labels.test.ts (6 tests) 7ms
+ ✓ apps/api/src/services/StaticFiles.test.ts (5 tests) 5ms
+ ✓ packages/shared/src/rules/PrivacyRules.test.ts (7 tests) 6ms
+ ✓ packages/shared/src/validation/LoginSchema.test.ts (4 tests) 7ms
+ ✓ packages/shared/src/rules/TicketCreationRules.test.ts (8 tests) 9ms
+ ✓ apps/api/src/security/AttemptLimiter.test.ts (5 tests) 4ms
+ ✓ packages/shared/src/utils/EscapeLike.test.ts (3 tests) 5ms
+ ✓ packages/shared/src/constants/TicketStatusTransitions.test.ts (3 tests) 4ms
+ ✓ packages/shared/src/rules/FileSignatureRules.test.ts (7 tests) 6ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts (7 tests) 5ms
+ ✓ apps/api/src/security/ConfigChecks.test.ts (3 tests) 4ms
+ ✓ packages/shared/src/utils/HttpErrorMessage.test.ts (4 tests) 5ms
+ ✓ packages/shared/src/rules/UploadRules.test.ts (7 tests) 4ms
+ ✓ apps/api/src/middleware/DuplicateMessages.test.ts (4 tests) 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > 73 karakter ASCII ditolak dengan pesan berbahasa Indonesia
+TypeError: .toMatch() expects to receive a string, but got object
+ ❯ packages/shared/src/validation/PasswordRule.test.ts:17:40
+     15|
+     16|   it("73 karakter ASCII ditolak dengan pesan berbahasa Indonesia", () …
+     17|     expect(firstError("a".repeat(73))).toMatch(/^Password maksimal 72 …
+       |                                        ^
+     18|   });
+     19|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > panjang dihitung dalam byte: 25 emoji (100 byte) ditolak walau hanya 25 karakter
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/shared/src/validation/PasswordRule.test.ts:24:51
+     22|     expect(emoji.length).toBeLessThan(PasswordMaxBytes);
+     23|     expect(PasswordByteLength(emoji)).toBe(100);
+     24|     expect(PasswordRule.safeParse(emoji).success).toBe(false);
+       |                                                   ^
+     25|   });
+     26|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > huruf beraksen dihitung 2 byte: 36 x 'é' (72 byte) diterima, 37 ditolak
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/shared/src/validation/PasswordRule.test.ts:29:60
+     27|   it("huruf beraksen dihitung 2 byte: 36 x 'é' (72 byte) diterima, 37 …
+     28|     expect(PasswordRule.safeParse("é".repeat(36)).success).toBe(true);
+     29|     expect(PasswordRule.safeParse("é".repeat(37)).success).toBe(false);
+       |                                                            ^
+     30|   });
+     31|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > berlaku juga saat admin membuat user dan mereset password
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/shared/src/validation/PasswordRule.test.ts:38:87
+     36|   it("berlaku juga saat admin membuat user dan mereset password", () =…
+     37|     const user = { Name: "Budi Santoso", Email: "budi@student.pradita.…
+     38|     expect(CreateUserSchema.safeParse({ ...user, Password: "x".repeat(…
+       |                                                                                       ^
+     39|     expect(ResetPasswordSchema.safeParse({ NewPassword: "x".repeat(80)…
+     40|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > berlaku saat pengguna mengganti password sendiri (error di field NewPassword)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/shared/src/validation/PasswordRule.test.ts:44:28
+     42|   it("berlaku saat pengguna mengganti password sendiri (error di field…
+     43|     const parsed = ChangePasswordSchema.safeParse({ CurrentPassword: "…
+     44|     expect(parsed.success).toBe(false);
+       |                            ^
+     45|     expect(parsed.error?.issues[0]?.path).toEqual(["NewPassword"]);
+     46|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 32 passed (33)
+      Tests  5 failed | 229 passed (234)
+   Start at  12:33:05
+   Duration  2.28s (transform 957ms, setup 0ms, import 2.28s, tests 351ms, environment 3ms)
+

@@ -1,0 +1,42 @@
+
+ RUN  v4.1.12 /home/user/repo/praditacare
+
+ ✓ packages/shared/src/utils/FormatDate.test.ts (4 tests) 153ms
+ ✓ packages/shared/src/validation/PasswordRule.test.ts (7 tests) 9ms
+ ✓ apps/api/src/services/Health.test.ts (3 tests) 27ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts (9 tests) 26ms
+ ✓ apps/api/src/middleware/MultipartOptions.test.ts (3 tests) 78ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts (20 tests) 16ms
+ ✓ packages/shared/src/validation/Common.test.ts (11 tests) 11ms
+ ✓ apps/api/src/middleware/ErrorHandler.test.ts (8 tests) 10ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts (11 tests) 7ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts (10 tests) 10ms
+ ✓ packages/shared/src/validation/DateRange.test.ts (3 tests) 7ms
+ ✓ apps/api/src/security/SafeLog.test.ts (8 tests) 8ms
+ ✓ packages/shared/src/validation/ValidationLocale.test.ts (4 tests) 8ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts (9 tests) 7ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts (10 tests) 10ms
+ ✓ packages/shared/src/rules/TicketCreationRules.test.ts (8 tests) 6ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts (9 tests) 10ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts (22 tests) 7ms
+ ✓ apps/api/src/middleware/Auth.test.ts (6 tests) 16ms
+ ✓ packages/shared/src/constants/Labels.test.ts (6 tests) 6ms
+ ✓ packages/shared/src/validation/LoginSchema.test.ts (4 tests) 6ms
+ ✓ packages/shared/src/rules/PrivacyRules.test.ts (7 tests) 6ms
+ ✓ packages/shared/src/rules/FileSignatureRules.test.ts (7 tests) 5ms
+ ✓ apps/api/src/security/ConfigChecks.test.ts (3 tests) 4ms
+ ✓ apps/api/src/middleware/DuplicateMessages.test.ts (4 tests) 3ms
+ ✓ apps/api/src/security/AttemptLimiter.test.ts (5 tests) 5ms
+ ✓ packages/shared/src/rules/UploadRules.test.ts (7 tests) 4ms
+ ✓ packages/shared/src/utils/BasePath.test.ts (4 tests) 7ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts (7 tests) 4ms
+ ✓ packages/shared/src/utils/HttpErrorMessage.test.ts (4 tests) 4ms
+ ✓ apps/api/src/services/StaticFiles.test.ts (5 tests) 6ms
+ ✓ packages/shared/src/constants/TicketStatusTransitions.test.ts (3 tests) 5ms
+ ✓ packages/shared/src/utils/EscapeLike.test.ts (3 tests) 5ms
+
+ Test Files  33 passed (33)
+      Tests  234 passed (234)
+   Start at  12:33:00
+   Duration  2.52s (transform 1.02s, setup 0ms, import 2.93s, tests 493ms, environment 3ms)
+
