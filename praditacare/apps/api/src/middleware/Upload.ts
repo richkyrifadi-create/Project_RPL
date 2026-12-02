@@ -7,6 +7,7 @@ import { FileSignatureLength, IsFileContentValid, SanitizeFileName, UploadLimits
 import { Config } from "../Config.js";
 import { HttpError } from "../HttpError.js";
 import { Log } from "../security/SafeLog.js";
+import { MultipartOptions } from "./MultipartOptions.js";
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
@@ -23,6 +24,7 @@ const storage = multer.diskStorage({
 
 const ReceiveFiles = multer({
   storage,
+  ...MultipartOptions,
   limits: { fileSize: Config.MaxUploadMb * 1024 * 1024, files: UploadLimits.MaxFilesPerUpload, fields: 20, fieldSize: 64 * 1024 },
   fileFilter: (_req, file, cb) => {
     const extension = path.extname(file.originalname).toLowerCase();
