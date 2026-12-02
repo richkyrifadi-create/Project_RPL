@@ -8,7 +8,7 @@ export const LoginSchema = z.object({
 });
 
 /** bcrypt hanya memakai 72 byte pertama; sisanya dibuang diam-diam, jadi password baru dibatasi 72 byte (issue #23). */
-export const PasswordMaxBytes = 72;
+export const PasswordMaxBytes = 100; // DEMO P11: sengaja salah, bug #23 muncul lagi
 export const PasswordByteLength = (value: string) => new TextEncoder().encode(value).length;
 
 export const PasswordRule = z
