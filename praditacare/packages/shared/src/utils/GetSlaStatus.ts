@@ -3,6 +3,8 @@ import type { SlaStatus } from "../enums/SlaStatus.js";
 export interface SlaInput {
   DueAt: string | Date;
   SlaHours: number;
+  /** Waktu tiket dibuat. Bila ada, ambang "Berisiko" memakai rentang SLA tiket itu sendiri (DueAt - CreatedAt). */
+  CreatedAt?: string | Date;
   ResolvedAt?: string | Date | null;
   ClosedAt?: string | Date | null;
 }
@@ -15,7 +17,9 @@ export function GetSlaStatus(input: SlaInput, now: Date = new Date()): SlaStatus
   }
   const remainingMs = dueAt - now.getTime();
   if (remainingMs < 0) return "OVERDUE";
-  const slaMs = input.SlaHours * 3600 * 1000;
+  // SLA kategori bisa diubah admin atau tiket dipindah kategori setelah dibuat, sedangkan DueAt tetap (issue #27).
+  const ticketWindowMs = input.CreatedAt ? dueAt - new Date(input.CreatedAt).getTime() : 0;
+  const slaMs = ticketWindowMs > 0 ? ticketWindowMs : input.SlaHours * 3600 * 1000;
   return remainingMs < slaMs * 0.25 ? "AT_RISK" : "ON_TRACK";
 }
 
