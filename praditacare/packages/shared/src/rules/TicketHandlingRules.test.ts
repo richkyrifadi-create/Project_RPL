@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AssignmentReleaseReason, CheckCategoryMove } from "./TicketHandlingRules.js";
+import { AssigneeChangeNote, AssignmentReleaseReason, CheckCategoryMove, PriorityChangeNote } from "./TicketHandlingRules.js";
 
 describe("CheckCategoryMove (issue #28)", () => {
   const target = { Id: 5, IsActive: true, UnitIsActive: true };
@@ -26,5 +26,23 @@ describe("AssignmentReleaseReason (issue #29)", () => {
   it("perubahan nama/email saja, atau akun bukan staf: tidak ada yang dilepas", () => {
     expect(AssignmentReleaseReason(staff, { ...staff })).toBeNull();
     expect(AssignmentReleaseReason({ Role: "STUDENT", UnitId: null, IsActive: true }, { Role: "STUDENT", UnitId: null, IsActive: false })).toBeNull();
+  });
+});
+
+describe("Catatan perubahan prioritas & petugas (issue #35)", () => {
+  it("prioritas berubah dicatat dengan label Indonesia, sama tidak dicatat", () => {
+    expect(PriorityChangeNote("MEDIUM", "HIGH")).toBe("Prioritas diubah dari Sedang ke Tinggi.");
+    expect(PriorityChangeNote("LOW", "LOW")).toBeNull();
+  });
+  it("petugas ditugaskan, diganti, dan dilepas dicatat", () => {
+    const agus = { Id: 4, Name: "Agus" };
+    const rina = { Id: 9, Name: "Rina" };
+    expect(AssigneeChangeNote(null, agus)).toBe("Petugas diubah dari belum ditugaskan ke Agus.");
+    expect(AssigneeChangeNote(agus, rina)).toBe("Petugas diubah dari Agus ke Rina.");
+    expect(AssigneeChangeNote(rina, null)).toBe("Petugas diubah dari Rina ke belum ditugaskan.");
+  });
+  it("petugas sama tidak dicatat", () => {
+    expect(AssigneeChangeNote({ Id: 4, Name: "Agus" }, { Id: 4, Name: "Agus" })).toBeNull();
+    expect(AssigneeChangeNote(null, null)).toBeNull();
   });
 });

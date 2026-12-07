@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { Prisma } from "@prisma/client";
 import {
   ActiveStatuses,
+  AssigneeChangeNote,
   AssignTicketSchema,
   CalculateDueAt,
   CanComment,
@@ -22,6 +23,7 @@ import {
   FinalStatuses,
   IdParamSchema,
   PlanStatusChange,
+  PriorityChangeNote,
   ReopenTicketSchema,
   ResolveCommentInternal,
   ShouldResumeAfterReply,
@@ -190,7 +192,13 @@ TicketRoutes.put(
     const assignee = assigneeId ? await prisma.user.findUnique({ where: { Id: assigneeId } }) : null;
     const assigneeCheck = CheckAssignee(assignee, ticket.UnitId, assigneeId === null);
     if (!assigneeCheck.Allowed) throw new HttpError(422, assigneeCheck.Reason, { AssigneeId: ["Petugas tidak valid"] });
-    await prisma.ticket.update({ where: { Id }, data: { AssigneeId: assigneeId } });
+    const note = AssigneeChangeNote(ticket.Assignee, assignee);
+    if (note) {
+      await prisma.$transaction([
+        prisma.ticket.update({ where: { Id }, data: { AssigneeId: assigneeId } }),
+        prisma.ticketComment.create({ data: { TicketId: Id, AuthorId: user.Id, IsInternal: true, Body: note } })
+      ]);
+    }
     res.json(MapTicket(await LoadTicket(Id, user), user));
   })
 );
@@ -202,8 +210,15 @@ TicketRoutes.put(
   Handle(async (req, res) => {
     const user = GetAuthUser(req);
     const { Id } = IdParamSchema.parse(req.params);
-    EnsureNotFinal(await LoadTicket(Id, user));
-    await prisma.ticket.update({ where: { Id }, data: { Priority: req.body.Priority } });
+    const ticket = await LoadTicket(Id, user);
+    EnsureNotFinal(ticket);
+    const note = PriorityChangeNote(ticket.Priority, req.body.Priority);
+    if (note) {
+      await prisma.$transaction([
+        prisma.ticket.update({ where: { Id }, data: { Priority: req.body.Priority } }),
+        prisma.ticketComment.create({ data: { TicketId: Id, AuthorId: user.Id, IsInternal: true, Body: note } })
+      ]);
+    }
     res.json(MapTicket(await LoadTicket(Id, user), user));
   })
 );
