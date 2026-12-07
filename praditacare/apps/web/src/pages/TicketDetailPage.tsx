@@ -27,6 +27,8 @@ import { UseAuth } from "../auth/AuthContext";
 import { PriorityText, SlaBadge, StatusBadge } from "../components/Badges";
 import { Alert, ConfirmDialog, ErrorState, FieldError, Spinner } from "../components/Ui";
 
+const NoticeDurationMs = 5000;
+
 type TimelineItem = { Kind: "comment"; At: string; Comment: TicketComment } | { Kind: "status"; At: string; History: TicketStatusHistory };
 
 type PendingAction =
@@ -99,6 +101,13 @@ export function TicketDetailPage() {
     Load();
   }, [Load]);
 
+  // Pesan sukses hilang sendiri agar tidak dikira berlaku untuk tindakan berikutnya (issue #34).
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), NoticeDurationMs);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   useEffect(() => {
     if (!isHandler || !ticket) return;
     Api.Get<User[]>(`/tickets/${ticket.Id}/assignees`).then(setAssignees).catch(() => setAssignees([]));
@@ -143,6 +152,7 @@ export function TicketDetailPage() {
   );
 
   function OpenAction(action: PendingAction) {
+    setNotice(null);
     setActionNote("");
     setActionErrors(undefined);
     setPending(action);
@@ -261,7 +271,14 @@ export function TicketDetailPage() {
                 )
               )}
             </ol>
-            {!ticket.IsContentHidden && !isFinal && <CommentForm Ticket={ticket} IsHandler={isHandler} OnPosted={Load} />}
+            {!ticket.IsContentHidden && !isFinal && <CommentForm
+                Ticket={ticket}
+                IsHandler={isHandler}
+                OnPosted={async () => {
+                  setNotice(null);
+                  await Load();
+                }}
+              />}
           </div>
         </div>
 
