@@ -12,6 +12,7 @@ import {
   TicketStatusLabels,
   TicketStatusTransitions,
   ValidateUploadFiles,
+  WithCurrentOption,
   type Category,
   type Ticket,
   type TicketAttachment,
@@ -129,6 +130,17 @@ export function TicketDetailPage() {
   const isReporter = ticket.IsMine;
   const isActive = !["RESOLVED", "CLOSED", "REJECTED"].includes(ticket.Status);
   const canReopen = isReporter && CanReopen(ticket).Allowed;
+  // Petugas/kategori yang sudah nonaktif tetap ditampilkan agar dropdown tidak menunjukkan nilai lain (issue #33).
+  const assigneeOptions = WithCurrentOption(
+    assignees.map((u) => ({ Value: u.Id, Label: u.Name })),
+    ticket.AssigneeId,
+    ticket.AssigneeName
+  );
+  const categoryOptions = WithCurrentOption(
+    categories.map((c) => ({ Value: c.Id, Label: `${c.Name} (${c.UnitName})` })),
+    ticket.CategoryId,
+    `${ticket.CategoryName} (${ticket.UnitName})`
+  );
 
   function OpenAction(action: PendingAction) {
     setActionNote("");
@@ -298,9 +310,9 @@ export function TicketDetailPage() {
                   onChange={(e) => OpenAction({ Kind: "assign", AssigneeId: e.target.value ? Number(e.target.value) : null })}
                 >
                   <option value="">Belum ditugaskan</option>
-                  {assignees.map((u) => (
-                    <option key={u.Id} value={u.Id}>
-                      {u.Name}
+                  {assigneeOptions.map((o) => (
+                    <option key={o.Value} value={o.Value} disabled={o.Disabled}>
+                      {o.Label}
                     </option>
                   ))}
                 </select>
@@ -318,9 +330,9 @@ export function TicketDetailPage() {
               <div>
                 <label className="label">Pindah kategori</label>
                 <select className="input" value={ticket.CategoryId} onChange={(e) => OpenAction({ Kind: "category", CategoryId: Number(e.target.value) })}>
-                  {categories.map((c) => (
-                    <option key={c.Id} value={c.Id}>
-                      {c.Name} ({c.UnitName})
+                  {categoryOptions.map((o) => (
+                    <option key={o.Value} value={o.Value} disabled={o.Disabled}>
+                      {o.Label}
                     </option>
                   ))}
                 </select>
