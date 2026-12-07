@@ -8,12 +8,13 @@ import {
   TicketPriorityValues,
   TicketStatusLabels,
   TicketStatusValues,
+  ToJakartaDateInput,
   type Category,
   type PagedResponse,
   type Ticket,
   type Unit
 } from "@praditacare/shared";
-import { Api, ApiError } from "../api/Client";
+import { Api, ApiError, BuildQuery } from "../api/Client";
 import { UseAuth } from "../auth/AuthContext";
 import { PriorityText, SlaBadge, StatusBadge } from "../components/Badges";
 import { Alert, EmptyState, Pagination, Spinner } from "../components/Ui";
@@ -37,6 +38,8 @@ export function StaffQueuePage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   useEffect(() => {
     Api.Get<Category[]>("/categories").then(setCategories).catch(() => undefined);
@@ -50,17 +53,28 @@ export function StaffQueuePage() {
     }
     setData(null);
     setError(null);
-    const activeOnly = tab !== "all" && !filters.Status;
-    Api.Get<PagedResponse<Ticket>>("/tickets", {
-      ...filters,
-      AssigneeId: tab === "all" ? undefined : tab,
-      ActiveOnly: activeOnly || undefined,
-      Page: page,
-      PageSize: 15
-    })
+    Api.Get<PagedResponse<Ticket>>("/tickets", { ...ListQuery(), Page: page, PageSize: 15 })
       .then(setData)
       .catch((err) => setError(err instanceof ApiError ? err.message : "Gagal memuat tiket"));
   }, [tab, filters, page]);
+
+  // Query yang sama untuk daftar dan export CSV, supaya file berisi persis tiket di tab & filter aktif (fitur #38).
+  function ListQuery() {
+    const activeOnly = tab !== "all" && !filters.Status;
+    return { ...filters, AssigneeId: tab === "all" ? undefined : tab, ActiveOnly: activeOnly || undefined };
+  }
+
+  async function ExportCsv() {
+    setExporting(true);
+    setExportError(null);
+    try {
+      await Api.Download(`/tickets/export${BuildQuery(ListQuery())}`, `antrian-tiket-${ToJakartaDateInput(new Date())}.csv`);
+    } catch (err) {
+      setExportError(err instanceof ApiError ? err.message : "Gagal mengekspor CSV");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const SetFilter = (key: keyof typeof filters, value: string) => {
     setFilters((f) => ({ ...f, [key]: value }));
@@ -71,10 +85,16 @@ export function StaffQueuePage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="page-title">Antrian Tiket</h1>
-        <p className="text-sm text-slate-500">{isAdmin ? "Semua tiket di seluruh unit." : `Tiket unit ${User?.UnitName ?? ""}.`}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="page-title">Antrian Tiket</h1>
+          <p className="text-sm text-slate-500">{isAdmin ? "Semua tiket di seluruh unit." : `Tiket unit ${User?.UnitName ?? ""}.`}</p>
+        </div>
+        <button className="btn-secondary" onClick={ExportCsv} disabled={exporting} title="Unduh tiket sesuai tab dan filter (maks. 5.000 baris)">
+          {exporting ? "Menyiapkan CSV..." : "Export CSV"}
+        </button>
       </div>
+      {exportError && <Alert>{exportError}</Alert>}
       <div className="flex gap-1 overflow-x-auto border-b border-slate-200">
         {Tabs.map((t) => (
           <button

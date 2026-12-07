@@ -25,12 +25,15 @@ import {
   FeedbackSchema,
   FinalStatuses,
   IdParamSchema,
+  MaxExportRows,
   PlanStatusChange,
   PriorityChangeNote,
   ReopenTicketSchema,
   ResolveCommentInternal,
   ShouldResumeAfterReply,
   TicketListQuerySchema,
+  TicketsToCsv,
+  ToJakartaDateInput,
   type PagedResponse,
   type Ticket
 } from "@praditacare/shared";
@@ -40,6 +43,7 @@ import { Handle } from "../middleware/Handle.js";
 import { GetUploadedFiles, ToStoredPath, UploadFiles } from "../middleware/Upload.js";
 import { ValidateBody } from "../middleware/Validate.js";
 import { prisma } from "../Prisma.js";
+import type { AuthUser } from "../types/express.js";
 import { CommentInclude, TicketInclude } from "../services/Includes.js";
 import { MapComment, MapHistory, MapTicket, MapUser } from "../services/Mappers.js";
 import {
@@ -68,39 +72,49 @@ function AttachmentRows(files: Express.Multer.File[], ticketId: number, uploaded
   }));
 }
 
+type TicketListQuery = ReturnType<typeof TicketListQuerySchema.parse>;
+
+/** Filter daftar tiket dipakai bersama oleh GET /tickets dan GET /tickets/export agar hasilnya selalu sama. */
+function TicketListWhere(query: TicketListQuery, user: AuthUser): Prisma.TicketWhereInput {
+  const filters: Prisma.TicketWhereInput[] = [TicketScope(user)];
+  if (query.Status) filters.push({ Status: query.Status });
+  if (query.ActiveOnly) filters.push({ Status: { in: ActiveStatuses } });
+  if (query.Priority) filters.push({ Priority: query.Priority });
+  if (query.CategoryId) filters.push({ CategoryId: query.CategoryId });
+  if (query.UnitId) filters.push({ UnitId: query.UnitId });
+  if (query.AssigneeId === "me") filters.push({ AssigneeId: user.Id });
+  else if (query.AssigneeId === "none") filters.push({ AssigneeId: null });
+  else if (query.AssigneeId) filters.push({ AssigneeId: query.AssigneeId });
+  if (query.From) filters.push({ CreatedAt: { gte: JakartaStart(query.From) } });
+  if (query.To) filters.push({ CreatedAt: { lte: JakartaEnd(query.To) } });
+  if (query.Keyword) {
+    // % dan _ dicari sebagai karakter biasa, bukan wildcard LIKE.
+    const keyword = EscapeLike(query.Keyword);
+    const content: Prisma.TicketWhereInput[] = [
+      { Title: { contains: keyword } },
+      { Description: { contains: keyword } },
+      { Location: { contains: keyword } }
+    ];
+    filters.push({
+      OR: [
+        { TicketNumber: { contains: keyword } },
+        ...(user.Role === "ADMIN" ? content.map((c) => ({ ...c, Category: { IsConfidential: false } })) : content)
+      ]
+    });
+  }
+  return { AND: filters };
+}
+
+const TicketListOrder = (query: TicketListQuery): Prisma.TicketOrderByWithRelationInput =>
+  query.SortBy === "DueAt" ? { DueAt: "asc" } : { CreatedAt: "desc" };
+
 TicketRoutes.get(
   "/",
   Handle(async (req, res) => {
     const user = GetAuthUser(req);
     const query = TicketListQuerySchema.parse(req.query);
-    const filters: Prisma.TicketWhereInput[] = [TicketScope(user)];
-    if (query.Status) filters.push({ Status: query.Status });
-    if (query.ActiveOnly) filters.push({ Status: { in: ActiveStatuses } });
-    if (query.Priority) filters.push({ Priority: query.Priority });
-    if (query.CategoryId) filters.push({ CategoryId: query.CategoryId });
-    if (query.UnitId) filters.push({ UnitId: query.UnitId });
-    if (query.AssigneeId === "me") filters.push({ AssigneeId: user.Id });
-    else if (query.AssigneeId === "none") filters.push({ AssigneeId: null });
-    else if (query.AssigneeId) filters.push({ AssigneeId: query.AssigneeId });
-    if (query.From) filters.push({ CreatedAt: { gte: JakartaStart(query.From) } });
-    if (query.To) filters.push({ CreatedAt: { lte: JakartaEnd(query.To) } });
-    if (query.Keyword) {
-      // % dan _ dicari sebagai karakter biasa, bukan wildcard LIKE.
-      const keyword = EscapeLike(query.Keyword);
-      const content: Prisma.TicketWhereInput[] = [
-        { Title: { contains: keyword } },
-        { Description: { contains: keyword } },
-        { Location: { contains: keyword } }
-      ];
-      filters.push({
-        OR: [
-          { TicketNumber: { contains: keyword } },
-          ...(user.Role === "ADMIN" ? content.map((c) => ({ ...c, Category: { IsConfidential: false } })) : content)
-        ]
-      });
-    }
-    const where: Prisma.TicketWhereInput = { AND: filters };
-    const orderBy: Prisma.TicketOrderByWithRelationInput = query.SortBy === "DueAt" ? { DueAt: "asc" } : { CreatedAt: "desc" };
+    const where = TicketListWhere(query, user);
+    const orderBy = TicketListOrder(query);
     const [items, total] = await prisma.$transaction([
       prisma.ticket.findMany({
         where,
@@ -119,6 +133,26 @@ TicketRoutes.get(
       TotalPages: Math.max(1, Math.ceil(total / query.PageSize))
     };
     res.json(response);
+  })
+);
+
+TicketRoutes.get(
+  "/export",
+  RequireRole("STAFF", "ADMIN"),
+  Handle(async (req, res) => {
+    const user = GetAuthUser(req);
+    const query = TicketListQuerySchema.parse(req.query);
+    const tickets = await prisma.ticket.findMany({
+      where: TicketListWhere(query, user),
+      include: TicketInclude,
+      orderBy: TicketListOrder(query),
+      take: MaxExportRows
+    });
+    // MapTicket menerapkan aturan privasi (pelapor anonim, isi tiket rahasia) sebelum ditulis ke CSV.
+    const csv = TicketsToCsv(tickets.map((t) => MapTicket(t, user)));
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="antrian-tiket-${ToJakartaDateInput(new Date())}.csv"`);
+    res.send(csv);
   })
 );
 
