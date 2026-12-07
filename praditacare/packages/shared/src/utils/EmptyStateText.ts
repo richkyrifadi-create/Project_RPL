@@ -11,7 +11,15 @@ export interface EmptyStateText {
 /**
  * Teks daftar kosong di Tiket Saya (issue #32): "belum pernah membuat tiket" berbeda dengan "filter tidak cocok".
  */
-export function MyTicketsEmptyState(filter: { Status?: TicketStatus | "" }): EmptyStateText {
+export function MyTicketsEmptyState(filter: { Status?: TicketStatus | ""; Keyword?: string }): EmptyStateText {
+  const keyword = filter.Keyword?.trim();
+  if (keyword) {
+    return {
+      Title: `Tidak ada tiket yang cocok dengan "${keyword}"`,
+      Description: "Coba cari dengan nomor tiket (mis. PC-2026-000123), kata lain dari judul, atau lokasi.",
+      IsFiltered: true
+    };
+  }
   if (filter.Status) {
     return {
       Title: `Tidak ada tiket berstatus ${TicketStatusLabels[filter.Status]}`,

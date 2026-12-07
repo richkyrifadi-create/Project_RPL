@@ -12,19 +12,23 @@ export function MyTicketsPage() {
   const [data, setData] = useState<PagedResponse<Ticket> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [keyword, setKeyword] = useState("");
+  const [keywordDraft, setKeywordDraft] = useState("");
 
   useEffect(() => {
     // Error lama dihapus setiap kali memuat ulang (issue #31, sama seperti #20 di Dashboard/Antrian).
     setData(null);
     setError(null);
-    Api.Get<PagedResponse<Ticket>>("/tickets", { Status: status, Page: page, PageSize: 10 })
+    Api.Get<PagedResponse<Ticket>>("/tickets", { Status: status, Keyword: keyword, Page: page, PageSize: 10 })
       .then(setData)
       .catch((err) => setError(err instanceof ApiError ? err.message : "Gagal memuat tiket"));
-  }, [status, page, reloadKey]);
+  }, [status, keyword, page, reloadKey]);
 
-  const empty = MyTicketsEmptyState({ Status: status });
+  const empty = MyTicketsEmptyState({ Status: status, Keyword: keyword });
   const ResetFilters = () => {
     setStatus("");
+    setKeyword("");
+    setKeywordDraft("");
     setPage(1);
   };
 
@@ -39,6 +43,30 @@ export function MyTicketsPage() {
           + Buat Tiket
         </Link>
       </div>
+      <form
+        className="flex gap-2"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setKeyword(keywordDraft.trim());
+          setPage(1);
+        }}
+      >
+        <input
+          className="input"
+          placeholder="Cari nomor tiket, judul, atau lokasi..."
+          aria-label="Cari tiket"
+          maxLength={100}
+          value={keywordDraft}
+          onChange={(e) => setKeywordDraft(e.target.value)}
+        />
+        <button className="btn-secondary">Cari</button>
+        {keyword && (
+          <button type="button" className="btn-secondary" onClick={ResetFilters}>
+            Reset
+          </button>
+        )}
+      </form>
       <div className="flex gap-2 overflow-x-auto pb-1">
         {(["", ...TicketStatusValues] as const).map((value) => (
           <button

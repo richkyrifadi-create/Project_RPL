@@ -11,4 +11,11 @@ describe("MyTicketsEmptyState (issue #32)", () => {
     expect(text.Title).toBe("Tidak ada tiket berstatus Ditolak");
     expect(text.IsFiltered).toBe(true);
   });
+
+  it("fitur #37: pencarian tanpa hasil menyebut kata kuncinya", () => {
+    const text = MyTicketsEmptyState({ Status: "OPEN", Keyword: "  proyektor " });
+    expect(text.Title).toBe('Tidak ada tiket yang cocok dengan "proyektor"');
+    expect(text.IsFiltered).toBe(true);
+    expect(MyTicketsEmptyState({ Keyword: "   " }).IsFiltered).toBe(false);
+  });
 });
