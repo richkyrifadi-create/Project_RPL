@@ -66,7 +66,7 @@ DashboardRoutes.get(
       ...(unitId ? { UnitId: unitId } : {})
     };
     const [tickets, units] = await Promise.all([
-      prisma.ticket.findMany({ where, include: { Category: true, Feedback: true } }),
+      prisma.ticket.findMany({ where, include: { Category: true, Feedback: true }, orderBy: { Id: "asc" } }),
       prisma.unit.findMany({ where: unitId ? { Id: unitId } : { IsActive: true }, orderBy: { Name: "asc" } })
     ]);
     const categoryMap = new Map<number, { CategoryId: number; CategoryName: string; TicketCount: number }>();
@@ -92,7 +92,13 @@ DashboardRoutes.get(
       }),
       Categories: [...categoryMap.values()].sort((a, b) => b.TicketCount - a.TicketCount),
       Locations: GetLocationHotspots(
-        tickets.map((t) => ({ Location: t.Location, Status: t.Status, CategoryName: t.Category.Name, IsConfidential: t.Category.IsConfidential }))
+        tickets.map((t) => ({
+          Location: t.Location,
+          Status: t.Status,
+          CategoryName: t.Category.Name,
+          IsConfidential: t.Category.IsConfidential,
+          CreatedAt: t.CreatedAt
+        }))
       )
     };
     res.json(response);
