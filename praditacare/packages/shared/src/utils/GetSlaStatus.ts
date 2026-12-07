@@ -5,11 +5,22 @@ export interface SlaInput {
   SlaHours: number;
   /** Waktu tiket dibuat. Bila ada, ambang "Berisiko" memakai rentang SLA tiket itu sendiri (DueAt - CreatedAt). */
   CreatedAt?: string | Date;
+  /** Status tiket. Ditutup tanpa pernah Selesai = dibatalkan pelapor (fitur #36), tidak dinilai SLA. */
+  Status?: string;
   ResolvedAt?: string | Date | null;
   ClosedAt?: string | Date | null;
 }
 
+/**
+ * Tiket Ditutup selalu melewati Selesai (feedback atau tutup otomatis) sehingga punya ResolvedAt.
+ * Ditutup tanpa ResolvedAt hanya terjadi bila pelapor membatalkan tiket yang belum diproses (fitur #36).
+ */
+export function IsCancelledByReporter(ticket: { Status?: string; ResolvedAt?: string | Date | null }): boolean {
+  return ticket.Status === "CLOSED" && !ticket.ResolvedAt;
+}
+
 export function GetSlaStatus(input: SlaInput, now: Date = new Date()): SlaStatus {
+  if (IsCancelledByReporter(input)) return "CANCELLED";
   const dueAt = new Date(input.DueAt).getTime();
   const finishedRaw = input.ResolvedAt ?? input.ClosedAt ?? null;
   if (finishedRaw) {

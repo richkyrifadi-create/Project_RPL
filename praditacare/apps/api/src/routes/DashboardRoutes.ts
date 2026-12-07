@@ -4,6 +4,7 @@ import {
   DashboardQuerySchema,
   GetLocationHotspots,
   GetSlaStatus,
+  IsCancelledByReporter,
   ToJakartaDateInput,
   type ActionCountResponse,
   type DashboardResponse,
@@ -42,7 +43,8 @@ function Summarize(tickets: TicketRow[]): DashboardSummary {
     TotalTickets: tickets.length,
     OpenTickets: tickets.filter((t) => t.Status === "OPEN").length,
     InProgressTickets: tickets.filter((t) => t.Status === "IN_PROGRESS" || t.Status === "WAITING_REPORTER").length,
-    ResolvedTickets: tickets.filter((t) => t.Status === "RESOLVED" || t.Status === "CLOSED").length,
+    // Tiket yang dibatalkan pelapor (Ditutup tanpa pernah Selesai) tidak dihitung sebagai tiket terselesaikan.
+    ResolvedTickets: tickets.filter((t) => t.Status === "RESOLVED" || (t.Status === "CLOSED" && !IsCancelledByReporter(t))).length,
     OverdueTickets: sla.filter((s) => s === "OVERDUE").length,
     AverageFirstResponseHours: Average(tickets.filter((t) => t.FirstResponseAt).map((t) => HoursBetween(t.CreatedAt, t.FirstResponseAt!))),
     AverageResolutionHours: Average(tickets.filter((t) => t.ResolvedAt).map((t) => HoursBetween(t.CreatedAt, t.ResolvedAt!))),

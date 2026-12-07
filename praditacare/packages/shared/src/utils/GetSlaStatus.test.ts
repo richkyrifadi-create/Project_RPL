@@ -44,6 +44,18 @@ describe("GetSlaStatus memakai SLA milik tiket (issue #27)", () => {
   });
 });
 
+describe("Fitur #36: tiket dibatalkan pelapor tidak dinilai SLA", () => {
+  it("Ditutup tanpa pernah Selesai -> CANCELLED (bukan SLA Terpenuhi)", () => {
+    expect(GetSlaStatus({ Status: "CLOSED", DueAt: HoursFromNow(10), SlaHours: 24, ResolvedAt: null, ClosedAt: Now }, Now)).toBe("CANCELLED");
+  });
+  it("Ditutup setelah Selesai (feedback/tutup otomatis) tetap dinilai MET/BREACHED", () => {
+    expect(GetSlaStatus({ Status: "CLOSED", DueAt: HoursFromNow(-1), SlaHours: 24, ResolvedAt: HoursFromNow(-2), ClosedAt: Now }, Now)).toBe("MET");
+  });
+  it("Ditolak staf tetap dinilai dari waktu penolakan", () => {
+    expect(GetSlaStatus({ Status: "REJECTED", DueAt: HoursFromNow(-3), SlaHours: 24, ClosedAt: HoursFromNow(-1) }, Now)).toBe("BREACHED");
+  });
+});
+
 describe("GetRemainingText", () => {
   it("menampilkan sisa waktu dalam jam dan menit", () => {
     expect(GetRemainingText(HoursFromNow(2.5), Now)).toBe("Sisa 2 jam 30 menit");
