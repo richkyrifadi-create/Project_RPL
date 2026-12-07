@@ -89,8 +89,9 @@ AuthRoutes.put(
       throw new HttpError(422, "Password lama salah", { CurrentPassword: ["Password lama salah"] });
     }
     ChangePasswordLimiter.Reset(key);
-    await prisma.user.update({ where: { Id: user.Id }, data: { PasswordHash: await bcrypt.hash(req.body.NewPassword, 10) } });
+    // Semua sesi lain (token lama) berakhir; sesi ini mendapat token baru agar tetap login.
+    await prisma.user.update({ where: { Id: user.Id }, data: { PasswordHash: await bcrypt.hash(req.body.NewPassword, 10), PasswordChangedAt: new Date() } });
     Log.Info("auth.password_changed", { reqId: req.RequestId, user: user.Id });
-    res.json({ Message: "Password berhasil diubah" });
+    res.json({ Message: "Password berhasil diubah", AccessToken: SignToken(user.Id) });
   })
 );

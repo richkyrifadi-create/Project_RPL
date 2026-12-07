@@ -42,23 +42,25 @@ model Unit {
 }
 
 model User {
-  Id              Int                   @id @default(autoincrement())
-  Name            String                @db.VarChar(120)
-  Email           String                @unique @db.VarChar(191)
-  PasswordHash    String                @db.VarChar(100)
-  Role            UserRole
-  StudentNumber   String?               @unique @db.VarChar(30)
-  StudyProgram    String?               @db.VarChar(120)
-  UnitId          Int?
-  IsActive        Boolean               @default(true)
-  LastLoginAt     DateTime?
-  CreatedAt       DateTime              @default(now())
-  Unit            Unit?                 @relation(fields: [UnitId], references: [Id])
-  ReportedTickets Ticket[]              @relation("TicketReporter")
-  AssignedTickets Ticket[]              @relation("TicketAssignee")
-  Comments        TicketComment[]
-  Attachments     TicketAttachment[]
-  StatusChanges   TicketStatusHistory[]
+  Id                Int                   @id @default(autoincrement())
+  Name              String                @db.VarChar(120)
+  Email             String                @unique @db.VarChar(191)
+  PasswordHash      String                @db.VarChar(100)
+  Role              UserRole
+  StudentNumber     String?               @unique @db.VarChar(30)
+  StudyProgram      String?               @db.VarChar(120)
+  UnitId            Int?
+  IsActive          Boolean               @default(true)
+  LastLoginAt       DateTime?
+  /// Token login yang terbit sebelum waktu ini tidak berlaku lagi (password diganti/direset).
+  PasswordChangedAt DateTime?
+  CreatedAt         DateTime              @default(now())
+  Unit              Unit?                 @relation(fields: [UnitId], references: [Id])
+  ReportedTickets   Ticket[]              @relation("TicketReporter")
+  AssignedTickets   Ticket[]              @relation("TicketAssignee")
+  Comments          TicketComment[]
+  Attachments       TicketAttachment[]
+  StatusChanges     TicketStatusHistory[]
 
   @@index([Role])
 }

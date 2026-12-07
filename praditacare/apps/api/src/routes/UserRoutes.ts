@@ -97,7 +97,7 @@ UserRoutes.post(
   Handle(async (req, res) => {
     const { Id } = IdParamSchema.parse(req.params);
     if (!(await prisma.user.findUnique({ where: { Id } }))) throw NotFound("User");
-    await prisma.user.update({ where: { Id }, data: { PasswordHash: await bcrypt.hash(req.body.NewPassword, 10) } });
+    await prisma.user.update({ where: { Id }, data: { PasswordHash: await bcrypt.hash(req.body.NewPassword, 10), PasswordChangedAt: new Date() } });
     res.json({ Message: "Password berhasil direset" });
   })
 );
