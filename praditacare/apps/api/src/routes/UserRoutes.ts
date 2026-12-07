@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { Router } from "express";
-import { CreateUserSchema, EscapeLike, IdParamSchema, ResetPasswordSchema, UpdateUserSchema, UserListQuerySchema } from "@praditacare/shared";
+import { AssignmentReleaseReason, CreateUserSchema, EscapeLike, FinalStatuses, IdParamSchema, ResetPasswordSchema, UpdateUserSchema, UserListQuerySchema } from "@praditacare/shared";
 import type { z } from "zod";
 import { HttpError, NotFound } from "../HttpError.js";
 import { GetAuthUser } from "../middleware/Auth.js";
@@ -61,12 +61,32 @@ UserRoutes.put(
   ValidateBody(UpdateUserSchema),
   Handle(async (req, res) => {
     const { Id } = IdParamSchema.parse(req.params);
-    if (!(await prisma.user.findUnique({ where: { Id } }))) throw NotFound("User");
+    const admin = GetAuthUser(req);
+    const before = await prisma.user.findUnique({ where: { Id } });
+    if (!before) throw NotFound("User");
     const data = NormalizeUser(req.body);
-    if (Id === GetAuthUser(req).Id && (data.IsActive === false || data.Role !== "ADMIN")) {
+    if (Id === admin.Id && (data.IsActive === false || data.Role !== "ADMIN")) {
       throw new HttpError(409, "Anda tidak dapat menonaktifkan atau menurunkan peran akun sendiri");
     }
-    const user = await prisma.user.update({ where: { Id }, data, include: { Unit: true } });
+    const releaseReason = AssignmentReleaseReason(before, { Role: data.Role, UnitId: data.UnitId, IsActive: data.IsActive ?? before.IsActive });
+    const user = await prisma.$transaction(async (tx) => {
+      if (releaseReason) {
+        // Tiket aktif kembali ke antrian unit (tab Belum Ditugaskan) dan dicatat sebagai catatan internal.
+        const tickets = await tx.ticket.findMany({ where: { AssigneeId: Id, Status: { notIn: FinalStatuses } }, select: { Id: true } });
+        if (tickets.length) {
+          await tx.ticket.updateMany({ where: { Id: { in: tickets.map((t) => t.Id) } }, data: { AssigneeId: null } });
+          await tx.ticketComment.createMany({
+            data: tickets.map((t) => ({
+              TicketId: t.Id,
+              AuthorId: admin.Id,
+              IsInternal: true,
+              Body: `Petugas ${before.Name} dilepas otomatis: ${releaseReason}.`
+            }))
+          });
+        }
+      }
+      return tx.user.update({ where: { Id }, data, include: { Unit: true } });
+    });
     res.json(MapUser(user));
   })
 );
