@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { FormatDate, TicketStatusLabels, TicketStatusValues, type PagedResponse, type Ticket, type TicketStatus } from "@praditacare/shared";
 import { Api, ApiError } from "../api/Client";
 import { SlaBadge, StatusBadge } from "../components/Badges";
-import { Alert, EmptyState, Pagination, Spinner } from "../components/Ui";
+import { EmptyState, ErrorState, Pagination, Spinner } from "../components/Ui";
 
 export function MyTicketsPage() {
   const navigate = useNavigate();
@@ -11,13 +11,16 @@ export function MyTicketsPage() {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PagedResponse<Ticket> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    // Error lama dihapus setiap kali memuat ulang (issue #31, sama seperti #20 di Dashboard/Antrian).
     setData(null);
+    setError(null);
     Api.Get<PagedResponse<Ticket>>("/tickets", { Status: status, Page: page, PageSize: 10 })
       .then(setData)
       .catch((err) => setError(err instanceof ApiError ? err.message : "Gagal memuat tiket"));
-  }, [status, page]);
+  }, [status, page, reloadKey]);
 
   return (
     <div className="space-y-5">
@@ -46,9 +49,10 @@ export function MyTicketsPage() {
           </button>
         ))}
       </div>
-      {error && <Alert>{error}</Alert>}
       <div className="card overflow-hidden">
-        {!data ? (
+        {error ? (
+          <ErrorState Message={error} OnRetry={() => setReloadKey((k) => k + 1)} />
+        ) : !data ? (
           <Spinner />
         ) : data.Items.length === 0 ? (
           <EmptyState
