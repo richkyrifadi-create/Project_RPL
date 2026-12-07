@@ -1,0 +1,30 @@
+Verifikasi review Desember: http://localhost:4000/api  (2026-12-07T09:56:11.886Z)
+PASS  [B1] Dua perubahan status bersamaan: satu berhasil, satu 409  -> 200,409
+PASS  [B1] Riwayat hanya mencatat satu perubahan dari Diproses  -> 1 entri
+PASS  [B1] Feedback dikirim dua kali bersamaan: 201 + 409  -> 201,409
+PASS  [B1] Pesan feedback ganda jelas (409, bukan error server)  -> Status tiket sudah berubah. Muat ulang halaman lalu coba lagi.
+PASS  [B1] Riwayat Ditutup hanya satu  -> 1 entri
+PASS  [B2] Tiket baru (sisa ~24 jam dari SLA 24 jam) tetap Aman walau SLA kategori diubah ke 720 jam  -> ON_TRACK
+PASS  [B3] Pindah ke kategori di unit nonaktif ditolak 422  -> 422 Kategori tidak tersedia
+PASS  [B4] Staf dinonaktifkan: petugas tiket aktif dilepas  -> AssigneeId=null
+PASS  [B4] Staf pindah unit: petugas tiket unit lama dilepas  -> AssigneeId=null
+PASS  [B4] Staf pindah unit tidak bisa lagi membuka tiket unit lama  -> 404
+PASS  [B5] Ganti password: token lama ditolak 401  -> 401
+PASS  [B5] Ganti password: sesi yang mengganti tetap login (token baru dikirim)  -> 200
+PASS  [B5] Reset password oleh admin: token lama user ditolak 401  -> 401
+PASS  [B10] Perubahan prioritas tercatat  -> Prioritas diubah dari Sedang ke Tinggi. | Petugas diubah dari belum ditugaskan ke Agus Setiawan.
+PASS  [B10] Perubahan petugas tercatat
+PASS  [B10] Catatan tersebut internal (tidak terlihat mahasiswa)  -> 0 komentar
+PASS  [F1] Staf tidak bisa memakai pembatalan pelapor (403)  -> 403
+PASS  [F1] Pelapor membatalkan tiket Terbuka -> Ditutup  -> 200 CLOSED
+PASS  [F1] Tiket batal tidak dinilai 'SLA Terpenuhi' (SlaStatus CANCELLED)  -> CANCELLED
+PASS  [F1] Riwayat mencatat alasan pembatalan  -> Dibatalkan oleh pelapor: Masalah sudah selesai sendiri
+PASS  [F1] Tiket yang sudah Diproses tidak bisa dibatalkan (409)  -> 409 Tiket hanya dapat dibatalkan selama masih berstatus Terbuka
+PASS  [F1] Alasan pembatalan wajib (422)  -> 422
+PASS  [F3] Staf mengunduh CSV (text/csv)  -> 200 text/csv; charset=utf-8
+PASS  [F3] Baris judul kolom CSV  -> Nomor;Judul;Kategori;Unit;Pelapor;Prioritas;Status;SLA;Dibuat;Batas SLA;Selesai;Petugas;Lokasi
+PASS  [F3] Filter ikut diterapkan (semua baris berstatus Terbuka)  -> 4 baris
+PASS  [F3] Mahasiswa tidak bisa export (403)  -> 403
+PASS  [F3] Admin: judul tiket rahasia tidak ikut di CSV  -> 200
+
+Hasil: 27 PASS, 0 FAIL

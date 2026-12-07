@@ -1,0 +1,50 @@
+$ npm run typecheck
+
+> praditacare@1.0.0 typecheck
+> npm run build:shared && npm run typecheck -w @praditacare/api && npm run typecheck -w @praditacare/web
+
+
+> praditacare@1.0.0 build:shared
+> npm run build -w @praditacare/shared
+
+
+> @praditacare/shared@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> @praditacare/api@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @praditacare/web@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+exit 0
+
+$ npm run build
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+Prisma schema loaded from prisma/schema.prisma
+✔ Generated Prisma Client (v6.19.3) to ./../../node_modules/@prisma/client in 119ms
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+> @praditacare/web@1.0.0 build
+> tsc -p tsconfig.json --noEmit && vite build
+vite v6.4.5 building for production...
+transforming...
+../../node_modules/zod/v4/core/util.js (400:0): A comment
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+in "../../node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+../../node_modules/zod/v4/core/regexes.js (74:0): A comment
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+in "../../node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 196 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.48 kB │ gzip:   0.31 kB
+dist/assets/index-BheyBwf6.css   24.54 kB │ gzip:   4.89 kB
+dist/assets/index-D0lbpmGP.js   352.34 kB │ gzip: 105.78 kB
+✓ built in 2.34s
+exit 0

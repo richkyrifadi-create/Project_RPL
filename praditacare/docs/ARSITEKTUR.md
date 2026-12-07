@@ -95,7 +95,7 @@ Project_RPL/                          root repository (yang dibaca dosen pertama
     └── docs/                         penjelasan + bukti, dikelompokkan per tugas/pertemuan
         ├── ARSITEKTUR.md             dokumen ini
         ├── PENJELASAN.md             log menjalankan, error, dan perbaikan
-        ├── mvp-v1/, mvp-penyempurnaan/, mvp-final/, security/, deployment/,
+        ├── mvp-v1/, mvp-penyempurnaan/, mvp-final/, security/, deployment/, review-desember/,
         │   perbaikan-bug-deploy/, verifikasi-fresh-clone/, p11/
         │                             satu folder per tugas: README + skrip verifikasi + bukti/
         ├── demo/, screenshots/       skrip perekam video demo dan tangkapan layar
@@ -214,7 +214,7 @@ Setiap folder menjawab satu pertanyaan berbeda:
 | `routes/` | URL apa ada, urutan pemeriksaannya, dan apa yang dilakukan | `TicketRoutes.ts` | Satu file per resource memudahkan mencari "endpoint X ada di mana" (mengikuti pola REST: `/api/tickets` -> `TicketRoutes.ts`). |
 | `middleware/` | Pemeriksaan yang sama untuk banyak endpoint | `Authenticate`, `RequireRole`, `ValidateBody`, `UploadFiles`, `ErrorHandler` | Spesifikasi mewajibkan peran dicek **di middleware, bukan di handler**. Pemeriksaan ditulis sekali, dipasang di banyak route, dan terlihat jelas dari deklarasi route. |
 | `services/` | Logika non-HTTP yang dipakai ulang | `TicketScope` (hak akses per peran), `ApplyStatusChange`, `MapTicket` | Dipakai oleh beberapa route **dan** oleh job auto-close yang tidak punya request HTTP. Karena tidak bergantung Express, bisa diuji langsung. |
-| `security/` | Utilitas keamanan murni | `SafeLog` (menyamarkan password/token di log), `AttemptLimiter`, `ConfigChecks` | Dipisah supaya mudah diaudit sebagai satu kelompok dan tidak tercampur logika bisnis. Murni (tanpa database), jadi mudah diuji. |
+| `security/` | Utilitas keamanan murni | `SafeLog` (menyamarkan password/token di log), `AttemptLimiter`, `ConfigChecks`, `TokenRevocation` (token lama ditolak setelah ganti password) | Dipisah supaya mudah diaudit sebagai satu kelompok dan tidak tercampur logika bisnis. Murni (tanpa database), jadi mudah diuji. |
 | `jobs/` | Proses yang berjalan sendiri, bukan karena request | `AutoCloseJob.ts` | Menegaskan bahwa kode ini dipicu waktu (cron), bukan pengguna. |
 
 File di akar `src/` (`Config.ts`, `Prisma.ts`, `HttpError.ts`, `App.ts`, `index.ts`) adalah fondasi yang dipakai semua folder, jadi sengaja tidak dimasukkan ke salah satunya.
@@ -311,7 +311,7 @@ Aturan singkat yang mudah diingat:
 | `security/` murni | utilitas keamanan bergantung pada database |
 | konvensi nama file | `Routes.ts`, `Page.tsx`, PascalCase |
 
-Test ini ikut dihitung di pipeline CI (job "Unit test"). Saat diuji dengan sengaja menambah `import express` ke `security/SafeLog.ts` dan mengimpor route dari `services/Health.ts`, 3 test langsung gagal; setelah dikembalikan, semuanya lulus lagi. Total unit test sekarang **242** (234 sebelumnya + 8 test arsitektur).
+Test ini ikut dihitung di pipeline CI (job "Unit test"). Saat diuji dengan sengaja menambah `import express` ke `security/SafeLog.ts` dan mengimpor route dari `services/Health.ts`, 3 test langsung gagal; setelah dikembalikan, semuanya lulus lagi. Total unit test saat itu **242** (234 sebelumnya + 8 test arsitektur); setelah review Desember (issue #26-#40) menjadi **285**.
 
 ## 8. Kelemahan yang disadari
 
@@ -331,9 +331,10 @@ Bagian ini sengaja ditulis supaya keputusan di atas bisa dipertanggungjawabkan, 
 | `models/*` | Bentuk JSON yang dikirim API (PascalCase). Kontrak antara backend dan frontend. Tidak ada `PasswordHash`. |
 | `dto/*` | Bentuk request/response: `LoginResponse`, `PagedResponse<T>`, `DashboardResponse`, `ErrorResponse`. |
 | `validation/*` | Skema Zod. Backend memakainya di `ValidateBody`; frontend untuk validasi form sebelum kirim. Pesan error berbahasa Indonesia. |
-| `rules/*` | Aturan per user story: `TicketCreationRules`, `StatusChangeRules`, `ReporterInteractionRules`, `FeedbackRules`, `PrivacyRules`, `UploadRules`, `FileSignatureRules`. |
+| `rules/*` | Aturan per user story: `TicketCreationRules`, `StatusChangeRules`, `ReporterInteractionRules`, `FeedbackRules`, `PrivacyRules`, `UploadRules`, `FileSignatureRules`, `TicketHandlingRules` (pindah kategori, catatan perubahan, lepas penugasan staf; review Desember). |
 | `constants/TicketStatusTransitions.ts` | Tabel alur status yang boleh dilakukan staf/admin, status yang wajib catatan, batas 7 hari. |
-| `utils/GetSlaStatus.ts` | Satu-satunya tempat aturan SLA (ON_TRACK, AT_RISK, OVERDUE, MET, BREACHED). Dipakai backend dan frontend. |
+| `utils/GetSlaStatus.ts` | Satu-satunya tempat aturan SLA (ON_TRACK, AT_RISK, OVERDUE, MET, BREACHED, CANCELLED). Ambang Berisiko memakai rentang SLA tiket (`DueAt - CreatedAt`). Dipakai backend dan frontend. |
+| `utils/TicketCsv.ts`, `utils/CharCount.ts`, `utils/EmptyStateText.ts`, `utils/SelectOptions.ts` | Fungsi murni untuk fitur review Desember: export CSV, penghitung karakter, teks daftar kosong, pilihan dropdown nonaktif. |
 | `utils/FormatDate.ts` | Menampilkan waktu UTC dalam zona `Asia/Jakarta`. |
 
 ### apps/api

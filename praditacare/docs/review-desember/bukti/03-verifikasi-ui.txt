@@ -1,0 +1,19 @@
+Verifikasi UI (Playwright, Chromium) 2026-12-07T09:56:19Z
+PASS  [#31] Gagal memuat: pesan + tombol Coba lagi, tanpa spinner  -> spinner=0
+PASS  [#31] Setelah Coba lagi: data tampil dan pesan error hilang
+PASS  [#32] Filter Menunggu Pelapor kosong: bukan 'Belum ada tiket'
+PASS  [#32] Tombol 'Tampilkan semua tiket' mengembalikan daftar
+PASS  [#37] Pencarian tanpa hasil menyebut kata kunci
+PASS  [#37] Cari PC-2026-000013: tepat 1 tiket  -> 1 baris
+PASS  [#39] Judul 2 karakter: '2 / 200 karakter · kurang 3 lagi' berwarna merah  -> 2 / 200 karakter · kurang 3 lagi
+PASS  [#39] Deskripsi dihitung: 40 / 5.000 karakter
+PASS  [#36] Tiket dibatalkan: status Ditutup + alasan di timeline
+PASS  [#36] Tombol Batalkan hilang setelah ditutup
+PASS  [#35] Timeline staf menampilkan catatan 'Prioritas diubah dari Sedang ke Tinggi.'
+PASS  [#34] Notice sukses hilang saat tindakan baru dibuka
+PASS  [#34] Notice sukses hilang sendiri setelah 5 detik
+PASS  [#33] Dropdown kategori menunjukkan kategori tiket walau nonaktif  -> Akun & Email Kampus (IT) (nonaktif)
+PASS  [#38] File CSV terunduh dengan nama antrian-tiket-<tanggal>.csv  -> antrian-tiket-2026-12-07.csv
+PASS  [#38] Isi CSV: BOM + judul kolom + baris tiket unit IT  -> 5 baris
+
+Hasil: 16 PASS, 0 FAIL
