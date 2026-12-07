@@ -318,7 +318,8 @@ TicketRoutes.post(
         await tx.ticket.update({ where: { Id }, data: { FirstResponseAt: new Date() } });
       }
       if (ShouldResumeAfterReply({ Status: ticket.Status, IsReporter: isReporter })) {
-        await ApplyStatusChange(tx, { Ticket: ticket, ToStatus: "IN_PROGRESS", ChangedById: user.Id, Note: "Pelapor memberikan balasan" });
+        // Balasan tetap tersimpan walau status sudah diubah orang lain pada saat yang sama.
+        await ApplyStatusChange(tx, { Ticket: ticket, ToStatus: "IN_PROGRESS", ChangedById: user.Id, Note: "Pelapor memberikan balasan", OnConflict: "skip" });
       }
       return comment.Id;
     });
@@ -364,8 +365,9 @@ TicketRoutes.post(
     const feedback = CanGiveFeedback({ Status: ticket.Status, HasFeedback: !!ticket.Feedback });
     if (!feedback.Allowed) throw Conflict(feedback.Reason);
     await prisma.$transaction(async (tx) => {
-      await tx.ticketFeedback.create({ data: { TicketId: Id, Rating: req.body.Rating, Comment: req.body.Comment || null } });
+      // Status dikunci lebih dulu: feedback kedua yang dikirim bersamaan mendapat 409, bukan error unique constraint (500).
       await ApplyStatusChange(tx, { Ticket: ticket, ToStatus: "CLOSED", ChangedById: user.Id, Note: `Feedback rating ${req.body.Rating}/5` });
+      await tx.ticketFeedback.create({ data: { TicketId: Id, Rating: req.body.Rating, Comment: req.body.Comment || null } });
     });
     res.status(201).json(MapTicket(await LoadTicket(Id, user), user));
   })

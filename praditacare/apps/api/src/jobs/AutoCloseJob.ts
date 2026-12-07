@@ -7,17 +7,21 @@ import { ApplyStatusChange } from "../services/TicketService.js";
 export async function AutoCloseResolvedTickets(): Promise<number> {
   const threshold = AutoCloseThreshold(new Date());
   const tickets = await prisma.ticket.findMany({ where: { Status: "RESOLVED", ResolvedAt: { lte: threshold }, Feedback: null } });
+  let closed = 0;
   for (const ticket of tickets) {
-    await prisma.$transaction((tx) =>
+    // "skip": tiket yang baru saja dinilai atau dibuka kembali oleh pelapor tidak ikut ditutup.
+    const changed = await prisma.$transaction((tx) =>
       ApplyStatusChange(tx, {
         Ticket: ticket,
         ToStatus: "CLOSED",
         ChangedById: null,
-        Note: `Ditutup otomatis oleh sistem setelah ${AutoCloseDays} hari tanpa feedback`
+        Note: `Ditutup otomatis oleh sistem setelah ${AutoCloseDays} hari tanpa feedback`,
+        OnConflict: "skip"
       })
     );
+    if (changed) closed += 1;
   }
-  return tickets.length;
+  return closed;
 }
 
 export function StartAutoCloseJob() {
