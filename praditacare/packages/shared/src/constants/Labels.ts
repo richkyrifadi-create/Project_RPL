@@ -24,7 +24,8 @@ export const SlaStatusLabels: Record<SlaStatus, string> = {
   AT_RISK: "Berisiko",
   OVERDUE: "Terlambat",
   MET: "SLA Terpenuhi",
-  BREACHED: "SLA Terlewati"
+  BREACHED: "SLA Terlewati",
+  CANCELLED: "Dibatalkan Pelapor"
 };
 
 export const UserRoleLabels: Record<UserRole, string> = {

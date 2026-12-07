@@ -11,7 +11,8 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
-function SaveToken(token: string | null) {
+/** Dipakai juga setelah ganti password: API mengirim token baru karena token lama tidak berlaku lagi. */
+export function SaveToken(token: string | null) {
   try {
     if (token) localStorage.setItem(TokenKey, token);
     else localStorage.removeItem(TokenKey);

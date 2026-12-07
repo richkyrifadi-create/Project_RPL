@@ -4,6 +4,7 @@ import {
   DashboardQuerySchema,
   GetLocationHotspots,
   GetSlaStatus,
+  IsCancelledByReporter,
   ToJakartaDateInput,
   type ActionCountResponse,
   type DashboardResponse,
@@ -42,7 +43,8 @@ function Summarize(tickets: TicketRow[]): DashboardSummary {
     TotalTickets: tickets.length,
     OpenTickets: tickets.filter((t) => t.Status === "OPEN").length,
     InProgressTickets: tickets.filter((t) => t.Status === "IN_PROGRESS" || t.Status === "WAITING_REPORTER").length,
-    ResolvedTickets: tickets.filter((t) => t.Status === "RESOLVED" || t.Status === "CLOSED").length,
+    // Tiket yang dibatalkan pelapor (Ditutup tanpa pernah Selesai) tidak dihitung sebagai tiket terselesaikan.
+    ResolvedTickets: tickets.filter((t) => t.Status === "RESOLVED" || (t.Status === "CLOSED" && !IsCancelledByReporter(t))).length,
     OverdueTickets: sla.filter((s) => s === "OVERDUE").length,
     AverageFirstResponseHours: Average(tickets.filter((t) => t.FirstResponseAt).map((t) => HoursBetween(t.CreatedAt, t.FirstResponseAt!))),
     AverageResolutionHours: Average(tickets.filter((t) => t.ResolvedAt).map((t) => HoursBetween(t.CreatedAt, t.ResolvedAt!))),
@@ -66,7 +68,7 @@ DashboardRoutes.get(
       ...(unitId ? { UnitId: unitId } : {})
     };
     const [tickets, units] = await Promise.all([
-      prisma.ticket.findMany({ where, include: { Category: true, Feedback: true } }),
+      prisma.ticket.findMany({ where, include: { Category: true, Feedback: true }, orderBy: { Id: "asc" } }),
       prisma.unit.findMany({ where: unitId ? { Id: unitId } : { IsActive: true }, orderBy: { Name: "asc" } })
     ]);
     const categoryMap = new Map<number, { CategoryId: number; CategoryName: string; TicketCount: number }>();
@@ -92,7 +94,13 @@ DashboardRoutes.get(
       }),
       Categories: [...categoryMap.values()].sort((a, b) => b.TicketCount - a.TicketCount),
       Locations: GetLocationHotspots(
-        tickets.map((t) => ({ Location: t.Location, Status: t.Status, CategoryName: t.Category.Name, IsConfidential: t.Category.IsConfidential }))
+        tickets.map((t) => ({
+          Location: t.Location,
+          Status: t.Status,
+          CategoryName: t.Category.Name,
+          IsConfidential: t.Category.IsConfidential,
+          CreatedAt: t.CreatedAt
+        }))
       )
     };
     res.json(response);

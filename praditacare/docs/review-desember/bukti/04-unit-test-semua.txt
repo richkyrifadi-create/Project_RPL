@@ -1,0 +1,298 @@
+
+> praditacare@1.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /home/user/project_rpl/praditacare
+
+ ✓ packages/shared/src/utils/TicketCsv.test.ts > Fitur #38 export CSV > sel berisi ; tanda kutip atau baris baru dikutip dengan benar 2ms
+ ✓ packages/shared/src/utils/TicketCsv.test.ts > Fitur #38 export CSV > mencegah CSV/formula injection dari judul yang ditulis mahasiswa 0ms
+ ✓ packages/shared/src/utils/TicketCsv.test.ts > Fitur #38 export CSV > tanggal ditulis dalam WIB dan bisa diurutkan 16ms
+ ✓ packages/shared/src/utils/TicketCsv.test.ts > Fitur #38 export CSV > baris tiket memakai label Indonesia dan data yang sudah difilter privasi 1ms
+ ✓ packages/shared/src/utils/TicketCsv.test.ts > Fitur #38 export CSV > tiket rahasia yang disembunyikan dari admin: judul dan lokasi tidak ikut 1ms
+ ✓ packages/shared/src/utils/TicketCsv.test.ts > Fitur #38 export CSV > file diawali BOM + baris judul kolom, dipisah ; 1ms
+ ✓ packages/shared/src/utils/FormatDate.test.ts > JakartaYearMonth (tahun/bulan WIB untuk nomor tiket & folder upload) > 1 Jan 2027 pukul 03.00 WIB (masih 31 Des 2026 di UTC) dihitung tahun 2027 17ms
+ ✓ packages/shared/src/utils/FormatDate.test.ts > JakartaYearMonth (tahun/bulan WIB untuk nomor tiket & folder upload) > 31 Des 2026 pukul 23.59 WIB tetap tahun 2026 1ms
+ ✓ packages/shared/src/utils/FormatDate.test.ts > JakartaYearMonth (tahun/bulan WIB untuk nomor tiket & folder upload) > pergantian bulan ikut WIB 0ms
+ ✓ packages/shared/src/utils/FormatDate.test.ts > JakartaYearMonth (tahun/bulan WIB untuk nomor tiket & folder upload) > ToJakartaDateInput memakai tanggal WIB 1ms
+ ✓ apps/api/src/middleware/MultipartOptions.test.ts > MultipartOptions (nama file lampiran UTF-8) > nama dengan tanda pisah dan huruf beraksen tidak rusak 49ms
+ ✓ apps/api/src/middleware/MultipartOptions.test.ts > MultipartOptions (nama file lampiran UTF-8) > nama non-Latin tetap utuh 7ms
+ ✓ apps/api/src/middleware/MultipartOptions.test.ts > MultipartOptions (nama file lampiran UTF-8) > nama ASCII biasa tidak berubah 10ms
+ ✓ apps/api/src/services/Health.test.ts > CheckHealth (/api/health ikut memeriksa database) > database menjawab: 200 OK 3ms
+ ✓ apps/api/src/services/Health.test.ts > CheckHealth (/api/health ikut memeriksa database) > database mati (query gagal): 503 ERROR 1ms
+ ✓ apps/api/src/services/Health.test.ts > CheckHealth (/api/health ikut memeriksa database) > database menggantung lebih lama dari batas waktu: 503 25ms
+ ✓ packages/shared/src/utils/CharCount.test.ts > Fitur #39 CharCount > menampilkan jumlah karakter terhadap batas maksimal (format Indonesia) 26ms
+ ✓ packages/shared/src/utils/CharCount.test.ts > Fitur #39 CharCount > kurang dari minimal: sebutkan kurang berapa 0ms
+ ✓ packages/shared/src/utils/CharCount.test.ts > Fitur #39 CharCount > lebih dari maksimal: sebutkan kelebihannya 0ms
+ ✓ packages/shared/src/utils/CharCount.test.ts > Fitur #39 CharCount > kosong atau hanya spasi belum dianggap salah; spasi di tepi tidak dihitung 0ms
+ ✓ packages/shared/src/utils/CharCount.test.ts > Fitur #39 CharCount > batas sama dengan skema API 4ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts > LocationKey > menyamakan huruf besar/kecil, tanda baca, dan spasi 2ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts > LocationKey > menyeragamkan singkatan umum (Gd., Lt., R.) 0ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts > LocationKey > lokasi kosong atau hanya tanda baca menghasilkan null 0ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts > GetLocationHotspots > AC1: penulisan berbeda untuk lokasi yang sama dihitung jadi satu 1ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts > GetLocationHotspots > AC2: diurutkan dari laporan terbanyak dan dibatasi 5 lokasi 9ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts > GetLocationHotspots > AC3: menghitung tiket yang masih aktif secara terpisah 1ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts > GetLocationHotspots > AC4: tiket tanpa lokasi dan tiket kategori rahasia tidak dihitung 0ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts > GetLocationHotspots > menampilkan penulisan yang paling sering dipakai dan daftar kategorinya 0ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts > GetLocationHotspots > issue #40: nama saat seri diambil dari laporan paling awal, tidak bergantung urutan data 1ms
+ ✓ packages/shared/src/utils/LocationHotspots.test.ts > GetLocationHotspots > mengembalikan array kosong bila belum ada lokasi 0ms
+ ✓ tests/Arsitektur.test.ts > Arsitektur folder > packages/shared hanya bergantung pada zod (tanpa Express, Prisma, React) 6ms
+ ✓ tests/Arsitektur.test.ts > Arsitektur folder > packages/shared tidak mengimpor kode dari apps/ 3ms
+ ✓ tests/Arsitektur.test.ts > Arsitektur folder > apps/web hanya memakai React, router, dan @praditacare/shared (tidak menyentuh database atau kode api) 3ms
+ ✓ tests/Arsitektur.test.ts > Arsitektur folder > apps/api tidak mengimpor kode atau library frontend 1ms
+ ✓ tests/Arsitektur.test.ts > Arsitektur folder > hanya App.ts yang memasang routes/ (layer lain tidak bergantung ke routes) 1ms
+ ✓ tests/Arsitektur.test.ts > Arsitektur folder > services/ dan security/ tidak bergantung pada Express sehingga bisa diuji tanpa server 1ms
+ ✓ tests/Arsitektur.test.ts > Arsitektur folder > security/ murni: tanpa database dan tanpa library luar 0ms
+ ✓ tests/Arsitektur.test.ts > Arsitektur folder > nama file mengikuti konvensi folder 2ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > CreateTicketSchema (form buat tiket mahasiswa) > data minimal diterima dengan default prioritas Sedang dan tidak anonim 4ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > CreateTicketSchema (form buat tiket mahasiswa) > judul < 5 karakter dan deskripsi < 10 karakter ditolak 1ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > CreateTicketSchema (form buat tiket mahasiswa) > kategori belum dipilih ditolak 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > CreateTicketSchema (form buat tiket mahasiswa) > lokasi dirapikan (spasi ganda) dan lokasi 2 karakter ditolak 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > CreateTicketSchema (form buat tiket mahasiswa) > prioritas di luar daftar ditolak, anonim dari checkbox dibaca true 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > ChangeStatusSchema (staf mengubah status) > status RESOLVED wajib catatan 2ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > ChangeStatusSchema (staf mengubah status) > status REJECTED wajib catatan 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > ChangeStatusSchema (staf mengubah status) > status WAITING_REPORTER wajib catatan 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > ChangeStatusSchema (staf mengubah status) > catatan berisi spasi saja dianggap kosong 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > ChangeStatusSchema (staf mengubah status) > IN_PROGRESS boleh tanpa catatan; status asing ditolak 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > Komentar, buka ulang, tugaskan, ubah kategori > komentar kosong ditolak; IsInternal default false 1ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > Komentar, buka ulang, tugaskan, ubah kategori > alasan buka ulang minimal 5 karakter 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > Komentar, buka ulang, tugaskan, ubah kategori > AssigneeId null berarti lepas penugasan; string angka diubah ke number 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > Komentar, buka ulang, tugaskan, ubah kategori > ubah kategori tanpa kategori ditolak 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > FeedbackSchema (rating penanganan) > rating 6 ditolak 5ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > FeedbackSchema (rating penanganan) > rating rendah tanpa alasan ditolak di field Comment, rating 5 tanpa komentar diterima 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > TicketListQuerySchema dan DashboardQuerySchema (filter) > default halaman 1, 20 per halaman, urut CreatedAt 1ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > TicketListQuerySchema dan DashboardQuerySchema (filter) > PageSize di atas 100 ditolak agar query tidak terlalu berat 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > TicketListQuerySchema dan DashboardQuerySchema (filter) > AssigneeId menerima 'me', 'none', atau angka 0ms
+ ✓ packages/shared/src/validation/TicketSchemas.test.ts > TicketListQuerySchema dan DashboardQuerySchema (filter) > tanggal dengan format salah ditolak 1ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts > CreateUserSchema / UpdateUserSchema (form admin kelola user) > mahasiswa lengkap diterima dan nama/email dirapikan 4ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts > CreateUserSchema / UpdateUserSchema (form admin kelola user) > mahasiswa tanpa NIM ditolak di field StudentNumber 1ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts > CreateUserSchema / UpdateUserSchema (form admin kelola user) > staf tanpa unit ditolak di field UnitId 2ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts > CreateUserSchema / UpdateUserSchema (form admin kelola user) > staf dengan UnitId dari form (string) diterima dan diubah menjadi angka 1ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts > CreateUserSchema / UpdateUserSchema (form admin kelola user) > admin tidak wajib NIM maupun unit 0ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts > CreateUserSchema / UpdateUserSchema (form admin kelola user) > peran di luar STUDENT/STAFF/ADMIN ditolak 0ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts > CreateUserSchema / UpdateUserSchema (form admin kelola user) > nama kurang dari 3 karakter ditolak 1ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts > CreateUserSchema / UpdateUserSchema (form admin kelola user) > edit user tidak meminta password, tetapi aturan peran tetap berlaku 1ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts > ChangePasswordSchema dan UserListQuerySchema > password baru sama dengan password lama ditolak 1ms
+ ✓ packages/shared/src/validation/UserSchemas.test.ts > ChangePasswordSchema dan UserListQuerySchema > filter daftar user: UnitId dari query string diubah ke angka, peran salah ditolak 1ms
+ ✓ apps/api/src/middleware/Auth.test.ts > RequireRole (pembatasan akses per peran) > peran yang diizinkan diteruskan tanpa error 3ms
+ ✓ apps/api/src/middleware/Auth.test.ts > RequireRole (pembatasan akses per peran) > mahasiswa membuka endpoint khusus admin ditolak 403 0ms
+ ✓ apps/api/src/middleware/Auth.test.ts > RequireRole (pembatasan akses per peran) > belum login ditolak 401 0ms
+ ✓ apps/api/src/middleware/Auth.test.ts > GetAuthUser dan SignToken > GetAuthUser melempar 401 bila request belum diautentikasi 1ms
+ ✓ apps/api/src/middleware/Auth.test.ts > GetAuthUser dan SignToken > token berisi Id user (sub), algoritma HS256, dan punya masa berlaku 5ms
+ ✓ apps/api/src/middleware/Auth.test.ts > GetAuthUser dan SignToken > token yang ditandatangani secret lain tidak lolos verifikasi 1ms
+ ✓ apps/api/src/security/SafeLog.test.ts > SafeLog (security: log tanpa data sensitif) > menyamarkan email 5ms
+ ✓ apps/api/src/security/SafeLog.test.ts > SafeLog (security: log tanpa data sensitif) > mengganti nilai kunci sensitif dengan [REDACTED] 1ms
+ ✓ apps/api/src/security/SafeLog.test.ts > SafeLog (security: log tanpa data sensitif) > menghapus token JWT, Bearer, dan connection string dari teks bebas 0ms
+ ✓ apps/api/src/security/SafeLog.test.ts > SafeLog (security: log tanpa data sensitif) > memotong nilai yang terlalu panjang 1ms
+ ✓ apps/api/src/security/SafeLog.test.ts > SafeLog (security: log tanpa data sensitif) > menulis satu baris key=value dengan kutip bila ada spasi 1ms
+ ✓ apps/api/src/security/SafeLog.test.ts > SafeLog (security: log tanpa data sensitif) > SafeErrorFields tidak menyertakan stack di production 3ms
+ ✓ apps/api/src/security/SafeLog.test.ts > SafeErrorFields untuk error Prisma > memakai errorCode (mis. P1001 database tidak terjangkau) bila code tidak ada 1ms
+ ✓ apps/api/src/security/SafeLog.test.ts > SafeErrorFields untuk error Prisma > hanya mengambil baris penyebab dari pesan Prisma yang memuat potongan kode 0ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts > UnitSchema (form admin kelola unit) > kode unit diubah ke huruf besar dan dirapikan 3ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts > UnitSchema (form admin kelola unit) > kode 1 karakter dan email salah ditolak 2ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts > UnitSchema (form admin kelola unit) > kode lebih dari 20 karakter ditolak 0ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts > UnitSchema (form admin kelola unit) > IsActive dari checkbox form ('on') dibaca sebagai true 0ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts > CategorySchema (form admin kelola kategori) > nilai dari form diubah ke tipe yang benar dan default diisi 1ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts > CategorySchema (form admin kelola kategori) > unit belum dipilih (nilai 0 dari dropdown) ditolak 0ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts > CategorySchema (form admin kelola kategori) > SLA di luar 1-720 jam ditolak 0ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts > CategorySchema (form admin kelola kategori) > SLA pecahan (1.5 jam) ditolak karena harus bilangan bulat 0ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts > CategorySchema (form admin kelola kategori) > deskripsi lebih dari 500 karakter ditolak 1ms
+ ✓ packages/shared/src/validation/MasterSchemas.test.ts > CategorySchema (form admin kelola kategori) > flag rahasia dan wajib lokasi dari string 'true'/'false' 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 CanReopen > US3-AC2: tiket Selesai dalam 7 hari boleh dibuka kembali 2ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 CanReopen > US3-AC2: lewat 7 hari ditolak 1ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 CanReopen > US3-AC2: status selain Selesai tidak bisa dibuka kembali 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 CanReopen > menerima ResolvedAt berupa string ISO dari API (dipakai di web) 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 ShouldResumeAfterReply > US3-AC1: balasan pelapor saat Menunggu Pelapor mengembalikan ke Diproses 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 ShouldResumeAfterReply > US3-AC1: komentar staf atau status lain tidak mengubah status 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 CanComment > pelapor dan staf boleh berkomentar di tiket aktif 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 CanComment > US3-AC3: tiket Ditutup/Ditolak tidak bisa dikomentari 1ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 CanComment > US3-AC3: mahasiswa lain tidak bisa berkomentar 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 ResolveCommentInternal & CountsAsFirstResponse > US3-AC4: mahasiswa tidak bisa membuat komentar internal 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > US3 ResolveCommentInternal & CountsAsFirstResponse > US3-AC5: hanya komentar publik pertama staf yang dihitung sebagai respons pertama 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > Fitur #36 CanCancel: pelapor membatalkan tiket > pelapor boleh membatalkan tiket yang masih Terbuka 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > Fitur #36 CanCancel: pelapor membatalkan tiket > tiket yang sudah diproses, selesai, atau final tidak bisa dibatalkan 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > Fitur #36 CanCancel: pelapor membatalkan tiket > bukan pelapor tidak bisa membatalkan 0ms
+ ✓ packages/shared/src/rules/ReporterInteractionRules.test.ts > Fitur #36 CanCancel: pelapor membatalkan tiket > catatan riwayat memuat alasan pelapor 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > US2-AC1: OPEN → IN_PROGRESS diizinkan (dengan catatan) 2ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > US2-AC1: IN_PROGRESS → WAITING_REPORTER diizinkan (dengan catatan) 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > US2-AC1: WAITING_REPORTER → IN_PROGRESS diizinkan (dengan catatan) 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > US2-AC1: IN_PROGRESS → RESOLVED diizinkan (dengan catatan) 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > US2-AC1: OPEN → REJECTED diizinkan (dengan catatan) 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > US2-AC1: OPEN → RESOLVED ditolak 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > US2-AC1: OPEN → WAITING_REPORTER ditolak 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > US2-AC1: RESOLVED → IN_PROGRESS ditolak 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > US2-AC1: CLOSED → IN_PROGRESS ditolak 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > US2-AC1: REJECTED → OPEN ditolak 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: alur status > mahasiswa tidak bisa mengubah status 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: catatan wajib > US2-AC2: RESOLVED tanpa catatan ditolak 1ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: catatan wajib > US2-AC2: REJECTED tanpa catatan ditolak 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: catatan wajib > US2-AC2: WAITING_REPORTER tanpa catatan ditolak 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: catatan wajib > US2-AC2: Diproses tidak wajib catatan 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: petugas otomatis > US2-AC3: staf unit terkait yang memproses tiket tanpa petugas menjadi petugas 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: petugas otomatis > US2-AC3: tidak auto-assign bila sudah ada petugas, aktor admin, atau staf unit lain 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 PlanStatusChange: petugas otomatis > US2-AC3: tidak auto-assign untuk status selain Diproses 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 StatusTimestampsFor > US2-AC4: Selesai mencatat ResolvedAt, Ditutup/Ditolak mencatat ClosedAt 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 StatusTimestampsFor > US2-AC4: respons pertama hanya dicatat sekali 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 CheckAssignee > US2-AC5: staf aktif unit yang sama diterima, melepas petugas selalu boleh 0ms
+ ✓ packages/shared/src/rules/StatusChangeRules.test.ts > US2 CheckAssignee > US2-AC5: staf unit lain, staf nonaktif, bukan staf, atau user tidak ada ditolak 0ms
+ ✓ packages/shared/src/validation/Common.test.ts > BooleanLike (nilai boolean dari form / query string) > string "true" dibaca sebagai true 4ms
+ ✓ packages/shared/src/validation/Common.test.ts > BooleanLike (nilai boolean dari form / query string) > string "1" dibaca sebagai true 0ms
+ ✓ packages/shared/src/validation/Common.test.ts > BooleanLike (nilai boolean dari form / query string) > string "on" dibaca sebagai true 0ms
+ ✓ packages/shared/src/validation/Common.test.ts > BooleanLike (nilai boolean dari form / query string) > string "false" dibaca sebagai false 0ms
+ ✓ packages/shared/src/validation/Common.test.ts > BooleanLike (nilai boolean dari form / query string) > string "0" dibaca sebagai false 1ms
+ ✓ packages/shared/src/validation/Common.test.ts > BooleanLike (nilai boolean dari form / query string) > string "" dibaca sebagai false 1ms
+ ✓ packages/shared/src/validation/Common.test.ts > BooleanLike (nilai boolean dari form / query string) > boolean asli diteruskan apa adanya, tipe lain ditolak 1ms
+ ✓ packages/shared/src/validation/Common.test.ts > IdParamSchema (parameter :Id di URL) > angka dari URL diubah ke number 2ms
+ ✓ packages/shared/src/validation/Common.test.ts > IdParamSchema (parameter :Id di URL) > Id nol, negatif, atau bukan angka ditolak 2ms
+ ✓ packages/shared/src/validation/Common.test.ts > RequiredText (teks wajib dengan batas panjang) > spasi di awal/akhir dibuang sebelum panjang dihitung 1ms
+ ✓ packages/shared/src/validation/Common.test.ts > RequiredText (teks wajib dengan batas panjang) > batas minimal 1 memakai pesan 'wajib diisi' dan batas maksimal dicek 0ms
+ ✓ packages/shared/src/validation/DateRange.test.ts > Rentang tanggal Dari/Sampai (dashboard & antrian) > Dari > Sampai ditolak dengan pesan pada field To 9ms
+ ✓ packages/shared/src/validation/DateRange.test.ts > Rentang tanggal Dari/Sampai (dashboard & antrian) > tanggal sama dan rentang normal diterima 1ms
+ ✓ packages/shared/src/validation/DateRange.test.ts > Rentang tanggal Dari/Sampai (dashboard & antrian) > hanya salah satu tanggal diisi tetap diterima 1ms
+ ✓ apps/api/src/middleware/ErrorHandler.test.ts > ErrorHandler (format error API yang konsisten) > error validasi Zod menjadi 422 dengan pesan per field 6ms
+ ✓ apps/api/src/middleware/ErrorHandler.test.ts > ErrorHandler (format error API yang konsisten) > HttpError diteruskan dengan status dan pesannya 3ms
+ ✓ apps/api/src/middleware/ErrorHandler.test.ts > ErrorHandler (format error API yang konsisten) > HttpError dengan RetryAfterSeconds (rate limit login) mengisi header Retry-After 0ms
+ ✓ apps/api/src/middleware/ErrorHandler.test.ts > ErrorHandler (format error API yang konsisten) > JSON rusak dari body parser menjadi 400 'Format JSON tidak valid' 0ms
+ ✓ apps/api/src/middleware/ErrorHandler.test.ts > ErrorHandler (format error API yang konsisten) > body terlalu besar menjadi 413 0ms
+ ✓ apps/api/src/middleware/ErrorHandler.test.ts > ErrorHandler (format error API yang konsisten) > database tidak terjangkau (Prisma P1001) menjadi 503, bukan 500 2ms
+ ✓ apps/api/src/middleware/ErrorHandler.test.ts > ErrorHandler (format error API yang konsisten) > error tak dikenal menjadi 500 tanpa membocorkan pesan internal, path dicatat tanpa query string 3ms
+ ✓ apps/api/src/middleware/ErrorHandler.test.ts > ErrorHandler (format error API yang konsisten) > endpoint yang tidak ada dijawab 404 berbahasa Indonesia 0ms
+ ✓ packages/shared/src/validation/ValidationLocale.test.ts > Pesan validasi bawaan dalam bahasa Indonesia > angka di bawah batas (PageSize=0) 5ms
+ ✓ packages/shared/src/validation/ValidationLocale.test.ts > Pesan validasi bawaan dalam bahasa Indonesia > id bukan angka (/tickets/abc) 1ms
+ ✓ packages/shared/src/validation/ValidationLocale.test.ts > Pesan validasi bawaan dalam bahasa Indonesia > pilihan enum salah (Role=X) 1ms
+ ✓ packages/shared/src/validation/ValidationLocale.test.ts > Pesan validasi bawaan dalam bahasa Indonesia > pesan kustom tetap dipakai 1ms
+ ✓ packages/shared/src/rules/TicketCreationRules.test.ts > US1 CalculateDueAt > US1-AC2: batas waktu = waktu dibuat + SLA kategori (jam) 2ms
+ ✓ packages/shared/src/rules/TicketCreationRules.test.ts > US1 CalculateDueAt > US1-AC2: SLA melewati pergantian bulan dihitung benar 0ms
+ ✓ packages/shared/src/rules/TicketCreationRules.test.ts > US1 CalculateDueAt > US1-AC2: SLA tidak valid ditolak 1ms
+ ✓ packages/shared/src/rules/TicketCreationRules.test.ts > US1 FormatTicketNumber > US1-AC3: format PC-YYYY-NNNNNN dengan nol di depan 0ms
+ ✓ packages/shared/src/rules/TicketCreationRules.test.ts > US1 FormatTicketNumber > US1-AC3: nomor urut 0, negatif, atau lebih dari 6 digit ditolak 0ms
+ ✓ packages/shared/src/rules/TicketCreationRules.test.ts > US1 CheckNewTicket > menerima kategori aktif dengan data lengkap 0ms
+ ✓ packages/shared/src/rules/TicketCreationRules.test.ts > US1 CheckNewTicket > US1-AC4: kategori tidak ada, nonaktif, atau unitnya nonaktif ditolak pada field CategoryId 1ms
+ ✓ packages/shared/src/rules/TicketCreationRules.test.ts > US1 CheckNewTicket > US1-AC5: kategori wajib lokasi tanpa lokasi ditolak pada field Location 0ms
+ ✓ packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > tepat 72 karakter ASCII masih diterima 3ms
+ ✓ packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > 73 karakter ASCII ditolak dengan pesan berbahasa Indonesia 1ms
+ ✓ packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > panjang dihitung dalam byte: 25 emoji (100 byte) ditolak walau hanya 25 karakter 0ms
+ ✓ packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > huruf beraksen dihitung 2 byte: 36 x 'é' (72 byte) diterima, 37 ditolak 0ms
+ ✓ packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > batas minimal 8 karakter tetap berlaku 0ms
+ ✓ packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > berlaku juga saat admin membuat user dan mereset password 3ms
+ ✓ packages/shared/src/validation/PasswordRule.test.ts > PasswordRule: batas 72 byte bcrypt (issue #23) > berlaku saat pengguna mengganti password sendiri (error di field NewPassword) 1ms
+ ✓ packages/shared/src/validation/LoginSchema.test.ts > LoginSchema (validasi form login) > form kosong: pesan pertama adalah 'wajib diisi' 4ms
+ ✓ packages/shared/src/validation/LoginSchema.test.ts > LoginSchema (validasi form login) > email hanya spasi dianggap kosong 1ms
+ ✓ packages/shared/src/validation/LoginSchema.test.ts > LoginSchema (validasi form login) > format email salah ditolak 1ms
+ ✓ packages/shared/src/validation/LoginSchema.test.ts > LoginSchema (validasi form login) > email dirapikan (trim) dan data valid diterima 0ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts > NormalizeLocation > membuang spasi berlebih di awal, akhir, dan tengah 2ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts > NormalizeLocation > mengubah string kosong atau spasi saja menjadi null 1ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts > ValidateTicketLocation > AC1: kategori fasilitas tanpa lokasi ditolak 0ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts > ValidateTicketLocation > AC2: kategori fasilitas dengan lokasi valid diterima 0ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts > ValidateTicketLocation > AC3: kategori non-fasilitas boleh tanpa lokasi 0ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts > ValidateTicketLocation > menolak lokasi yang terlalu pendek atau terlalu panjang 0ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts > CreateTicketSchema.Location > merapikan lokasi dari form 4ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts > CreateTicketSchema.Location > lokasi kosong dari form menjadi null (bukan string kosong) 0ms
+ ✓ packages/shared/src/utils/TicketLocation.test.ts > CreateTicketSchema.Location > lokasi terlalu panjang menghasilkan error pada field Location 2ms
+ ✓ packages/shared/src/constants/Labels.test.ts > Label tampilan (Bahasa Indonesia) > semua nilai status tiket punya label yang tidak kosong dan tidak sama dengan kodenya 2ms
+ ✓ packages/shared/src/constants/Labels.test.ts > Label tampilan (Bahasa Indonesia) > semua nilai prioritas punya label yang tidak kosong dan tidak sama dengan kodenya 0ms
+ ✓ packages/shared/src/constants/Labels.test.ts > Label tampilan (Bahasa Indonesia) > semua nilai status SLA punya label yang tidak kosong dan tidak sama dengan kodenya 0ms
+ ✓ packages/shared/src/constants/Labels.test.ts > Label tampilan (Bahasa Indonesia) > semua nilai peran user punya label yang tidak kosong dan tidak sama dengan kodenya 0ms
+ ✓ packages/shared/src/constants/Labels.test.ts > Label tampilan (Bahasa Indonesia) > label status tiket tidak ada yang kembar 0ms
+ ✓ packages/shared/src/constants/Labels.test.ts > Label tampilan (Bahasa Indonesia) > zona waktu aplikasi adalah WIB (Asia/Jakarta) 0ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts > US4 CanGiveFeedback > US4-AC1: tiket Selesai yang belum dinilai boleh dinilai 2ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts > US4 CanGiveFeedback > US4-AC1: tiket yang belum Selesai tidak bisa dinilai 2ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts > US4 CanGiveFeedback > US4-AC1: penilaian hanya sekali 0ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts > US4 ValidateFeedbackComment & FeedbackSchema > US4-AC3: rating 1-2 tanpa alasan ditolak 0ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts > US4 ValidateFeedbackComment & FeedbackSchema > US4-AC3: rating 1-2 dengan alasan, atau rating 3-5 tanpa komentar, diterima 0ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts > US4 ValidateFeedbackComment & FeedbackSchema > US4-AC2 & AC3: skema menolak rating di luar 1-5 dan menaruh error alasan di field Comment 4ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts > US4 Tutup otomatis > US4-AC4: ambang tutup otomatis = 7 hari sebelum sekarang 1ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts > US4 Tutup otomatis > US4-AC4: tiket Selesai > 7 hari tanpa penilaian ditutup 0ms
+ ✓ packages/shared/src/rules/FeedbackRules.test.ts > US4 Tutup otomatis > US4-AC4: belum 7 hari, sudah dinilai, atau bukan Selesai tidak ditutup 1ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > GetSlaStatus > ON_TRACK bila sisa waktu masih lebih dari 25% SLA 2ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > GetSlaStatus > AT_RISK bila sisa waktu kurang dari 25% SLA 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > GetSlaStatus > OVERDUE bila tenggat lewat dan tiket belum selesai 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > GetSlaStatus > MET bila diselesaikan sebelum tenggat 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > GetSlaStatus > BREACHED bila diselesaikan setelah tenggat 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > GetSlaStatus memakai SLA milik tiket (issue #27) > SLA kategori diubah 24 -> 720 jam: tiket dengan sisa 23 dari 24 jam tetap ON_TRACK 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > GetSlaStatus memakai SLA milik tiket (issue #27) > tiket dipindah dari kategori 120 jam ke 8 jam: ambang tetap dari rentang 120 jam 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > GetSlaStatus memakai SLA milik tiket (issue #27) > tanpa CreatedAt (data lama) atau rentang tidak masuk akal tetap memakai SlaHours 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > Fitur #36: tiket dibatalkan pelapor tidak dinilai SLA > Ditutup tanpa pernah Selesai -> CANCELLED (bukan SLA Terpenuhi) 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > Fitur #36: tiket dibatalkan pelapor tidak dinilai SLA > Ditutup setelah Selesai (feedback/tutup otomatis) tetap dinilai MET/BREACHED 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > Fitur #36: tiket dibatalkan pelapor tidak dinilai SLA > Ditolak staf tetap dinilai dari waktu penolakan 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > GetRemainingText > menampilkan sisa waktu dalam jam dan menit 0ms
+ ✓ packages/shared/src/utils/GetSlaStatus.test.ts > GetRemainingText > menampilkan keterlambatan dalam hari dan jam 0ms
+ ✓ packages/shared/src/rules/TicketHandlingRules.test.ts > CheckCategoryMove (issue #28) > kategori aktif di unit aktif boleh menjadi tujuan 1ms
+ ✓ packages/shared/src/rules/TicketHandlingRules.test.ts > CheckCategoryMove (issue #28) > kategori tidak ada, nonaktif, atau unitnya nonaktif ditolak 1ms
+ ✓ packages/shared/src/rules/TicketHandlingRules.test.ts > CheckCategoryMove (issue #28) > kategori yang sama dengan kategori sekarang ditolak 0ms
+ ✓ packages/shared/src/rules/TicketHandlingRules.test.ts > AssignmentReleaseReason (issue #29) > staf dinonaktifkan, pindah unit, atau berganti peran: tiketnya dilepas 0ms
+ ✓ packages/shared/src/rules/TicketHandlingRules.test.ts > AssignmentReleaseReason (issue #29) > perubahan nama/email saja, atau akun bukan staf: tidak ada yang dilepas 0ms
+ ✓ packages/shared/src/rules/TicketHandlingRules.test.ts > Catatan perubahan prioritas & petugas (issue #35) > prioritas berubah dicatat dengan label Indonesia, sama tidak dicatat 0ms
+ ✓ packages/shared/src/rules/TicketHandlingRules.test.ts > Catatan perubahan prioritas & petugas (issue #35) > petugas ditugaskan, diganti, dan dilepas dicatat 0ms
+ ✓ packages/shared/src/rules/TicketHandlingRules.test.ts > Catatan perubahan prioritas & petugas (issue #35) > petugas sama tidak dicatat 0ms
+ ✓ packages/shared/src/rules/PrivacyRules.test.ts > US5 Pelapor anonim > US5-AC1: pelapor sendiri tetap melihat namanya 2ms
+ ✓ packages/shared/src/rules/PrivacyRules.test.ts > US5 Pelapor anonim > US5-AC1: staf, admin, dan mahasiswa lain melihat 'Anonim' 0ms
+ ✓ packages/shared/src/rules/PrivacyRules.test.ts > US5 Pelapor anonim > tiket tidak anonim menampilkan nama pelapor ke staf 0ms
+ ✓ packages/shared/src/rules/PrivacyRules.test.ts > US5 Kategori rahasia > US5-AC2: isi tiket rahasia disembunyikan dari admin saja 0ms
+ ✓ packages/shared/src/rules/PrivacyRules.test.ts > US5 Kategori rahasia > US5-AC3: bila isi disembunyikan, nama pelapor ikut disembunyikan walau tidak anonim 0ms
+ ✓ packages/shared/src/rules/PrivacyRules.test.ts > US5 Kategori rahasia > US5-AC5: tiket rahasia tidak dihitung di dashboard lokasi 1ms
+ ✓ packages/shared/src/rules/PrivacyRules.test.ts > US5 Komentar internal > US5-AC4: mahasiswa tidak pernah melihat komentar internal 0ms
+ ✓ apps/api/src/services/StaticFiles.test.ts > IsStaticFileRequest (fallback SPA tidak menjawab file yang hilang dengan index.html) > chunk JS/CSS lama di /assets/ dianggap file 2ms
+ ✓ apps/api/src/services/StaticFiles.test.ts > IsStaticFileRequest (fallback SPA tidak menjawab file yang hilang dengan index.html) > favicon dan file ber-ekstensi lain dianggap file 0ms
+ ✓ apps/api/src/services/StaticFiles.test.ts > IsStaticFileRequest (fallback SPA tidak menjawab file yang hilang dengan index.html) > route halaman React tetap mendapat index.html 0ms
+ ✓ apps/api/src/services/StaticFiles.test.ts > CacheControlFor > aset ber-hash di-cache lama dan immutable 0ms
+ ✓ apps/api/src/services/StaticFiles.test.ts > CacheControlFor > index.html dan file lain selalu dicek ulang 0ms
+ ✓ packages/shared/src/utils/BasePath.test.ts > NormalizeBasePath (deploy di sub-path /praditacare) > kosong, undefined, atau '/' berarti root 2ms
+ ✓ packages/shared/src/utils/BasePath.test.ts > NormalizeBasePath (deploy di sub-path /praditacare) > menambahkan garis miring awal dan akhir 0ms
+ ✓ packages/shared/src/utils/BasePath.test.ts > NormalizeBasePath (deploy di sub-path /praditacare) > merapikan garis miring ganda dan spasi 0ms
+ ✓ packages/shared/src/utils/BasePath.test.ts > JoinBasePath > menggabungkan base dengan path API 0ms
+ ✓ apps/api/src/security/ConfigChecks.test.ts > CheckSecurityConfig (security: secret & CORS) > lolos dengan secret acak panjang dan origin spesifik 2ms
+ ✓ apps/api/src/security/ConfigChecks.test.ts > CheckSecurityConfig (security: secret & CORS) > menolak JWT_SECRET contoh dari .env.example 0ms
+ ✓ apps/api/src/security/ConfigChecks.test.ts > CheckSecurityConfig (security: secret & CORS) > menolak JWT_SECRET pendek dan CORS '*' 1ms
+ ✓ packages/shared/src/utils/HttpErrorMessage.test.ts > DefaultErrorMessage (error HTML dari Nginx) > 413 dari Nginx dijelaskan sebagai ukuran terlalu besar 2ms
+ ✓ packages/shared/src/utils/HttpErrorMessage.test.ts > DefaultErrorMessage (error HTML dari Nginx) > 502, 503, dan 504 dijelaskan sebagai server tidak tersedia 0ms
+ ✓ packages/shared/src/utils/HttpErrorMessage.test.ts > DefaultErrorMessage (error HTML dari Nginx) > tidak ada pesan teknis 'Terjadi kesalahan (413)' untuk kasus di atas 1ms
+ ✓ packages/shared/src/utils/HttpErrorMessage.test.ts > DefaultErrorMessage (error HTML dari Nginx) > status lain tetap menyebut kodenya 0ms
+ ✓ apps/api/src/services/TicketService.test.ts > ApplyStatusChange (issue #26: perubahan status bersamaan) > update hanya bila status di database masih sama dengan yang dibaca 4ms
+ ✓ apps/api/src/services/TicketService.test.ts > ApplyStatusChange (issue #26: perubahan status bersamaan) > status sudah diubah request lain: 409 dan riwayat tidak dicatat dua kali 2ms
+ ✓ apps/api/src/services/TicketService.test.ts > ApplyStatusChange (issue #26: perubahan status bersamaan) > OnConflict skip (job auto-close, balasan pelapor): tidak error, mengembalikan false 0ms
+ ✓ apps/api/src/middleware/DuplicateMessages.test.ts > DuplicateMessage (data duplikat tanpa nama index database) > kode unit duplikat 3ms
+ ✓ apps/api/src/middleware/DuplicateMessages.test.ts > DuplicateMessage (data duplikat tanpa nama index database) > email user duplikat 0ms
+ ✓ apps/api/src/middleware/DuplicateMessages.test.ts > DuplicateMessage (data duplikat tanpa nama index database) > NIM duplikat, target berupa daftar kolom 0ms
+ ✓ apps/api/src/middleware/DuplicateMessages.test.ts > DuplicateMessage (data duplikat tanpa nama index database) > index tidak dikenal: pesan umum tanpa nama index 1ms
+ ✓ packages/shared/src/utils/SelectOptions.test.ts > WithCurrentOption (issue #33) > nilai saat ini ada di daftar: daftar tidak berubah 1ms
+ ✓ packages/shared/src/utils/SelectOptions.test.ts > WithCurrentOption (issue #33) > tanpa nilai (belum ditugaskan): daftar tidak berubah 0ms
+ ✓ packages/shared/src/utils/SelectOptions.test.ts > WithCurrentOption (issue #33) > nilai saat ini sudah nonaktif: ditambahkan di depan, ditandai nonaktif dan tidak bisa dipilih 1ms
+ ✓ packages/shared/src/rules/FileSignatureRules.test.ts > DetectFileType (security: cek isi file lampiran) > mengenali JPG, PNG, dan PDF dari magic bytes 2ms
+ ✓ packages/shared/src/rules/FileSignatureRules.test.ts > DetectFileType (security: cek isi file lampiran) > menolak file lain walau namanya .jpg (HTML, script, exe, file kosong) 0ms
+ ✓ packages/shared/src/rules/FileSignatureRules.test.ts > IsFileContentValid > valid bila isi file sama dengan MIME type yang diklaim 0ms
+ ✓ packages/shared/src/rules/FileSignatureRules.test.ts > IsFileContentValid > tidak valid bila PDF diklaim sebagai gambar atau HTML diklaim sebagai PNG 0ms
+ ✓ packages/shared/src/rules/FileSignatureRules.test.ts > SanitizeFileName > membuang path traversal dan karakter berbahaya 0ms
+ ✓ packages/shared/src/rules/FileSignatureRules.test.ts > SanitizeFileName > memberi nama default bila nama kosong atau hanya titik 0ms
+ ✓ packages/shared/src/rules/FileSignatureRules.test.ts > SanitizeFileName > memotong nama yang terlalu panjang tetapi mempertahankan ekstensi 0ms
+ ✓ apps/api/src/security/AttemptLimiter.test.ts > AttemptLimiter (security: rate limit login) > tidak memblokir sebelum batas gagal tercapai 2ms
+ ✓ apps/api/src/security/AttemptLimiter.test.ts > AttemptLimiter (security: rate limit login) > memblokir setelah 3 kali gagal dan memberi waktu tunggu 1ms
+ ✓ apps/api/src/security/AttemptLimiter.test.ts > AttemptLimiter (security: rate limit login) > kunci lain (akun/IP lain) tidak ikut terblokir 0ms
+ ✓ apps/api/src/security/AttemptLimiter.test.ts > AttemptLimiter (security: rate limit login) > blokir hilang sendiri setelah jendela waktu lewat 0ms
+ ✓ apps/api/src/security/AttemptLimiter.test.ts > AttemptLimiter (security: rate limit login) > login berhasil (Reset) menghapus hitungan gagal 0ms
+ ✓ packages/shared/src/utils/EmptyStateText.test.ts > MyTicketsEmptyState (issue #32) > tanpa filter: mahasiswa memang belum punya tiket, tampilkan ajakan membuat tiket 2ms
+ ✓ packages/shared/src/utils/EmptyStateText.test.ts > MyTicketsEmptyState (issue #32) > filter status kosong: sebutkan statusnya dan jangan bilang 'Belum ada tiket' 0ms
+ ✓ packages/shared/src/utils/EmptyStateText.test.ts > MyTicketsEmptyState (issue #32) > fitur #37: pencarian tanpa hasil menyebut kata kuncinya 0ms
+ ✓ packages/shared/src/rules/UploadRules.test.ts > ValidateUploadFiles (lampiran tiket & komentar) > tanpa lampiran tetap valid 2ms
+ ✓ packages/shared/src/rules/UploadRules.test.ts > ValidateUploadFiles (lampiran tiket & komentar) > menerima JPG, PNG, dan PDF 0ms
+ ✓ packages/shared/src/rules/UploadRules.test.ts > ValidateUploadFiles (lampiran tiket & komentar) > menolak lebih dari 5 file 0ms
+ ✓ packages/shared/src/rules/UploadRules.test.ts > ValidateUploadFiles (lampiran tiket & komentar) > menolak jenis file selain JPG/PNG/PDF 0ms
+ ✓ packages/shared/src/rules/UploadRules.test.ts > ValidateUploadFiles (lampiran tiket & komentar) > menolak ekstensi palsu walaupun MIME diizinkan 0ms
+ ✓ packages/shared/src/rules/UploadRules.test.ts > ValidateUploadFiles (lampiran tiket & komentar) > menolak file kosong (0 byte) 0ms
+ ✓ packages/shared/src/rules/UploadRules.test.ts > ValidateUploadFiles (lampiran tiket & komentar) > menolak file melebihi batas MB, tepat di batas diterima 0ms
+ ✓ apps/api/src/security/TokenRevocation.test.ts > IsTokenRevoked (issue #30: token lama setelah ganti/reset password) > password belum pernah diganti: token tetap berlaku 2ms
+ ✓ apps/api/src/security/TokenRevocation.test.ts > IsTokenRevoked (issue #30: token lama setelah ganti/reset password) > token terbit sebelum password diganti: ditolak 0ms
+ ✓ apps/api/src/security/TokenRevocation.test.ts > IsTokenRevoked (issue #30: token lama setelah ganti/reset password) > token baru dari sesi yang mengganti password (detik yang sama atau sesudahnya): berlaku 0ms
+ ✓ apps/api/src/security/TokenRevocation.test.ts > IsTokenRevoked (issue #30: token lama setelah ganti/reset password) > token tanpa iat dianggap tidak sah bila password pernah diganti 0ms
+ ✓ packages/shared/src/utils/EscapeLike.test.ts > EscapeLike (kata kunci pencarian) > % dan _ di-escape sehingga tidak menjadi wildcard 2ms
+ ✓ packages/shared/src/utils/EscapeLike.test.ts > EscapeLike (kata kunci pencarian) > backslash ikut di-escape 0ms
+ ✓ packages/shared/src/utils/EscapeLike.test.ts > EscapeLike (kata kunci pencarian) > kata kunci biasa tidak berubah 0ms
+ ✓ packages/shared/src/constants/TicketStatusTransitions.test.ts > CanTransition > mengizinkan alur normal OPEN → IN_PROGRESS → RESOLVED 2ms
+ ✓ packages/shared/src/constants/TicketStatusTransitions.test.ts > CanTransition > menolak loncat langsung OPEN → RESOLVED 0ms
+ ✓ packages/shared/src/constants/TicketStatusTransitions.test.ts > CanTransition > tidak ada transisi dari status final 0ms
+
+ Test Files  41 passed (41)
+      Tests  285 passed (285)
+   Start at  09:55:09
+   Duration  2.97s (transform 1.15s, setup 0ms, import 2.87s, tests 507ms, environment 6ms)
+

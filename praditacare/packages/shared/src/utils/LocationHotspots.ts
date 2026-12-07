@@ -37,13 +37,19 @@ export interface HotspotTicket {
   Status: TicketStatus;
   CategoryName: string;
   IsConfidential: boolean;
+  /** Waktu laporan; dipakai sebagai pemecah seri nama lokasi agar hasil tidak bergantung urutan data (issue #40). */
+  CreatedAt?: Date | string;
 }
 
 /**
  * Mengelompokkan tiket per lokasi lalu mengambil lokasi dengan laporan terbanyak.
  * Tiket tanpa lokasi dan tiket kategori rahasia tidak dihitung.
  */
-export function GetLocationHotspots(tickets: HotspotTicket[], limit = 5): DashboardLocationRow[] {
+export function GetLocationHotspots(input: HotspotTicket[], limit = 5): DashboardLocationRow[] {
+  // Urutkan dari laporan paling awal: "seri → yang pertama muncul" berarti penulisan dari laporan pertama,
+  // bukan baris pertama yang kebetulan dikembalikan database (issue #40).
+  const time = (t: HotspotTicket) => (t.CreatedAt ? new Date(t.CreatedAt).getTime() : 0);
+  const tickets = [...input].sort((a, b) => time(a) - time(b));
   const groups = new Map<string, { Names: Map<string, number>; TicketCount: number; ActiveCount: number; Categories: Set<string> }>();
   for (const ticket of tickets) {
     if (ticket.IsConfidential) continue;

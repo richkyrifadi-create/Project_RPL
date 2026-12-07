@@ -1,0 +1,29 @@
+Verifikasi review Desember: http://localhost:4000/api  (2026-12-07T09:40:53.772Z)
+FAIL  [B1] Dua perubahan status bersamaan: satu berhasil, satu 409  -> 200,200
+FAIL  [B1] Riwayat hanya mencatat satu perubahan dari Diproses  -> 2 entri
+FAIL  [B1] Feedback dikirim dua kali bersamaan: 201 + 409  -> 201,500
+FAIL  [B1] Pesan feedback ganda jelas (409, bukan error server)  -> Terjadi kesalahan pada server
+PASS  [B1] Riwayat Ditutup hanya satu  -> 1 entri
+FAIL  [B2] Tiket baru (sisa ~24 jam dari SLA 24 jam) tetap Aman walau SLA kategori diubah ke 720 jam  -> AT_RISK
+FAIL  [B3] Pindah ke kategori di unit nonaktif ditolak 422  -> 200 
+FAIL  [B4] Staf dinonaktifkan: petugas tiket aktif dilepas  -> AssigneeId=12
+FAIL  [B4] Staf pindah unit: petugas tiket unit lama dilepas  -> AssigneeId=13
+FAIL  [B4] Staf pindah unit tidak bisa lagi membuka tiket unit lama  -> 200
+FAIL  [B5] Ganti password: token lama ditolak 401  -> 200
+FAIL  [B5] Ganti password: sesi yang mengganti tetap login (token baru dikirim)  -> 0
+FAIL  [B5] Reset password oleh admin: token lama user ditolak 401  -> 200
+FAIL  [B10] Perubahan prioritas tercatat
+FAIL  [B10] Perubahan petugas tercatat
+PASS  [B10] Catatan tersebut internal (tidak terlihat mahasiswa)  -> 0 komentar
+FAIL  [F1] Staf tidak bisa memakai pembatalan pelapor (403)  -> 404
+FAIL  [F1] Pelapor membatalkan tiket Terbuka -> Ditutup  -> 404 undefined
+FAIL  [F1] Riwayat mencatat alasan pembatalan
+FAIL  [F1] Tiket yang sudah Diproses tidak bisa dibatalkan (409)  -> 404 Endpoint tidak ditemukan
+FAIL  [F1] Alasan pembatalan wajib (422)  -> 404
+FAIL  [F3] Staf mengunduh CSV (text/csv)  -> 422 application/json; charset=utf-8
+FAIL  [F3] Baris judul kolom CSV  -> {"Message":"Data yang dikirim tidak valid","Errors":{"Id":["Input tidak valid: diharapkan number, diterima NaN"]}}
+PASS  [F3] Filter ikut diterapkan (semua baris berstatus Terbuka)  -> 0 baris
+FAIL  [F3] Mahasiswa tidak bisa export (403)  -> 422
+FAIL  [F3] Admin: judul tiket rahasia tidak ikut di CSV  -> 422
+
+Hasil: 3 PASS, 23 FAIL

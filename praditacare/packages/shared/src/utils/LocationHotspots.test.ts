@@ -69,6 +69,17 @@ describe("GetLocationHotspots", () => {
     expect(result[0].Categories).toEqual(["Kerusakan Fasilitas", "Wi-Fi & Jaringan"]);
   });
 
+  it("issue #40: nama saat seri diambil dari laporan paling awal, tidak bergantung urutan data", () => {
+    const tickets = [
+      T("gedung a, ruang 301", { CreatedAt: "2026-11-02T10:00:00Z" }),
+      T("Gedung A Ruang 301", { CreatedAt: "2026-11-01T08:00:00Z" }),
+      T("GEDUNG A - RUANG 301", { CreatedAt: "2026-11-03T09:00:00Z" })
+    ];
+    const urutanLain = [tickets[2], tickets[0], tickets[1]];
+    expect(GetLocationHotspots(tickets)[0].Location).toBe("Gedung A Ruang 301");
+    expect(GetLocationHotspots(urutanLain)[0].Location).toBe("Gedung A Ruang 301");
+  });
+
   it("mengembalikan array kosong bila belum ada lokasi", () => {
     expect(GetLocationHotspots([])).toEqual([]);
   });

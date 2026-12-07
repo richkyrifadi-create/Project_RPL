@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { CharCount, type TextLimit } from "@praditacare/shared";
 
 export function Spinner({ Label = "Memuat..." }: { Label?: string }) {
   return (
@@ -146,5 +147,15 @@ export function StatCard({ Label, Value, Hint, Tone = "default" }: { Label: stri
       <p className={`mt-2 text-2xl font-semibold tabular-nums ${Tone === "danger" ? "text-red-600" : "text-slate-900"}`}>{Value}</p>
       {Hint && <p className="mt-1 text-xs text-slate-400">{Hint}</p>}
     </div>
+  );
+}
+
+/** Penghitung karakter di bawah input (fitur #39); merah bila di luar batas. */
+export function CharCounter({ Value, Limit, Id }: { Value: string; Limit: TextLimit; Id?: string }) {
+  const info = CharCount(Value, Limit);
+  return (
+    <p id={Id} aria-live="polite" className={`mt-1 text-right text-xs ${info.IsInvalid ? "text-red-600" : "text-slate-400"}`}>
+      {info.Text}
+    </p>
   );
 }

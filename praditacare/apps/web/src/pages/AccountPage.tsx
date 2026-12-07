@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { ChangePasswordSchema, UserRoleLabels } from "@praditacare/shared";
 import { Api, ApiError } from "../api/Client";
-import { UseAuth } from "../auth/AuthContext";
+import { SaveToken, UseAuth } from "../auth/AuthContext";
 import { Alert, FieldError } from "../components/Ui";
 
 export function AccountPage() {
@@ -20,8 +20,9 @@ export function AccountPage() {
     setErrors(undefined);
     setBusy(true);
     try {
-      await Api.Send("PUT", "/auth/password", parsed.data);
-      setMessage("Password berhasil diubah.");
+      const result = await Api.Send<{ Message: string; AccessToken: string }>("PUT", "/auth/password", parsed.data);
+      SaveToken(result.AccessToken);
+      setMessage("Password berhasil diubah. Sesi di perangkat lain otomatis keluar.");
       setCurrent("");
       setNext("");
     } catch (err) {

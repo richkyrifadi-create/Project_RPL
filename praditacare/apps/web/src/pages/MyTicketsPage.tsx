@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FormatDate, TicketStatusLabels, TicketStatusValues, type PagedResponse, type Ticket, type TicketStatus } from "@praditacare/shared";
+import { FormatDate, MyTicketsEmptyState, TicketStatusLabels, TicketStatusValues, type PagedResponse, type Ticket, type TicketStatus } from "@praditacare/shared";
 import { Api, ApiError } from "../api/Client";
 import { SlaBadge, StatusBadge } from "../components/Badges";
-import { Alert, EmptyState, Pagination, Spinner } from "../components/Ui";
+import { EmptyState, ErrorState, Pagination, Spinner } from "../components/Ui";
 
 export function MyTicketsPage() {
   const navigate = useNavigate();
@@ -11,13 +11,26 @@ export function MyTicketsPage() {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PagedResponse<Ticket> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [keyword, setKeyword] = useState("");
+  const [keywordDraft, setKeywordDraft] = useState("");
 
   useEffect(() => {
+    // Error lama dihapus setiap kali memuat ulang (issue #31, sama seperti #20 di Dashboard/Antrian).
     setData(null);
-    Api.Get<PagedResponse<Ticket>>("/tickets", { Status: status, Page: page, PageSize: 10 })
+    setError(null);
+    Api.Get<PagedResponse<Ticket>>("/tickets", { Status: status, Keyword: keyword, Page: page, PageSize: 10 })
       .then(setData)
       .catch((err) => setError(err instanceof ApiError ? err.message : "Gagal memuat tiket"));
-  }, [status, page]);
+  }, [status, keyword, page, reloadKey]);
+
+  const empty = MyTicketsEmptyState({ Status: status, Keyword: keyword });
+  const ResetFilters = () => {
+    setStatus("");
+    setKeyword("");
+    setKeywordDraft("");
+    setPage(1);
+  };
 
   return (
     <div className="space-y-5">
@@ -30,6 +43,30 @@ export function MyTicketsPage() {
           + Buat Tiket
         </Link>
       </div>
+      <form
+        className="flex gap-2"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setKeyword(keywordDraft.trim());
+          setPage(1);
+        }}
+      >
+        <input
+          className="input"
+          placeholder="Cari nomor tiket, judul, atau lokasi..."
+          aria-label="Cari tiket"
+          maxLength={100}
+          value={keywordDraft}
+          onChange={(e) => setKeywordDraft(e.target.value)}
+        />
+        <button className="btn-secondary">Cari</button>
+        {keyword && (
+          <button type="button" className="btn-secondary" onClick={ResetFilters}>
+            Reset
+          </button>
+        )}
+      </form>
       <div className="flex gap-2 overflow-x-auto pb-1">
         {(["", ...TicketStatusValues] as const).map((value) => (
           <button
@@ -46,18 +83,25 @@ export function MyTicketsPage() {
           </button>
         ))}
       </div>
-      {error && <Alert>{error}</Alert>}
       <div className="card overflow-hidden">
-        {!data ? (
+        {error ? (
+          <ErrorState Message={error} OnRetry={() => setReloadKey((k) => k + 1)} />
+        ) : !data ? (
           <Spinner />
         ) : data.Items.length === 0 ? (
           <EmptyState
-            Title="Belum ada tiket"
-            Description="Ada kendala akademik, keuangan, fasilitas, IT, atau butuh konseling? Kirim tiket dan unit terkait akan membantu."
+            Title={empty.Title}
+            Description={empty.Description}
             Action={
-              <Link to="/tiket-baru" className="btn-primary">
-                Buat Tiket
-              </Link>
+              empty.IsFiltered ? (
+                <button className="btn-secondary" onClick={ResetFilters}>
+                  Tampilkan semua tiket
+                </button>
+              ) : (
+                <Link to="/tiket-baru" className="btn-primary">
+                  Buat Tiket
+                </Link>
+              )
             }
           />
         ) : (

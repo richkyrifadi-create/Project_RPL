@@ -21,7 +21,8 @@ const SlaColors: Record<SlaStatus, string> = {
   AT_RISK: "bg-orange-100 text-orange-800 ring-orange-200",
   OVERDUE: "bg-red-100 text-red-800 ring-red-200",
   MET: "bg-green-50 text-green-700 ring-green-200",
-  BREACHED: "bg-red-50 text-red-700 ring-red-200"
+  BREACHED: "bg-red-50 text-red-700 ring-red-200",
+  CANCELLED: "bg-slate-100 text-slate-600 ring-slate-200"
 };
 
 const PriorityColors: Record<TicketPriority, string> = {

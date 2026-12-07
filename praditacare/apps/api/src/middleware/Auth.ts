@@ -4,11 +4,13 @@ import type { UserRole } from "@praditacare/shared";
 import { Config } from "../Config.js";
 import { HttpError, Forbidden } from "../HttpError.js";
 import { prisma } from "../Prisma.js";
+import { IsTokenRevoked } from "../security/TokenRevocation.js";
 import type { AuthUser } from "../types/express.js";
 import { Handle } from "./Handle.js";
 
 interface TokenPayload {
   sub: string;
+  iat?: number;
 }
 
 export const Authenticate = Handle(async (req: Request, _res: Response, next: NextFunction) => {
@@ -23,6 +25,7 @@ export const Authenticate = Handle(async (req: Request, _res: Response, next: Ne
   }
   const user = await prisma.user.findUnique({ where: { Id: Number(payload.sub) } });
   if (!user || !user.IsActive) throw new HttpError(401, "Akun tidak aktif atau tidak ditemukan");
+  if (IsTokenRevoked(payload.iat, user.PasswordChangedAt)) throw new HttpError(401, "Sesi berakhir, silakan login kembali");
   req.AuthUser = { Id: user.Id, Name: user.Name, Role: user.Role, UnitId: user.UnitId };
   next();
 });

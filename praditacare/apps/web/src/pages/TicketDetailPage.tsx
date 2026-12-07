@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import {
   FormatDateTime,
   GetRemainingText,
+  CanCancel,
   CanReopen,
   LowRatingThreshold,
   ValidateFeedbackComment,
@@ -12,6 +13,7 @@ import {
   TicketStatusLabels,
   TicketStatusTransitions,
   ValidateUploadFiles,
+  WithCurrentOption,
   type Category,
   type Ticket,
   type TicketAttachment,
@@ -26,6 +28,8 @@ import { UseAuth } from "../auth/AuthContext";
 import { PriorityText, SlaBadge, StatusBadge } from "../components/Badges";
 import { Alert, ConfirmDialog, ErrorState, FieldError, Spinner } from "../components/Ui";
 
+const NoticeDurationMs = 5000;
+
 type TimelineItem = { Kind: "comment"; At: string; Comment: TicketComment } | { Kind: "status"; At: string; History: TicketStatusHistory };
 
 type PendingAction =
@@ -33,7 +37,8 @@ type PendingAction =
   | { Kind: "priority"; Priority: TicketPriority }
   | { Kind: "assign"; AssigneeId: number | null }
   | { Kind: "category"; CategoryId: number }
-  | { Kind: "reopen" };
+  | { Kind: "reopen" }
+  | { Kind: "cancel" };
 
 function Attachments({ Items }: { Items: TicketAttachment[] }) {
   if (!Items.length) return null;
@@ -98,6 +103,13 @@ export function TicketDetailPage() {
     Load();
   }, [Load]);
 
+  // Pesan sukses hilang sendiri agar tidak dikira berlaku untuk tindakan berikutnya (issue #34).
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), NoticeDurationMs);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   useEffect(() => {
     if (!isHandler || !ticket) return;
     Api.Get<User[]>(`/tickets/${ticket.Id}/assignees`).then(setAssignees).catch(() => setAssignees([]));
@@ -129,8 +141,21 @@ export function TicketDetailPage() {
   const isReporter = ticket.IsMine;
   const isActive = !["RESOLVED", "CLOSED", "REJECTED"].includes(ticket.Status);
   const canReopen = isReporter && CanReopen(ticket).Allowed;
+  const canCancel = CanCancel({ Status: ticket.Status, IsReporter: isReporter }).Allowed;
+  // Petugas/kategori yang sudah nonaktif tetap ditampilkan agar dropdown tidak menunjukkan nilai lain (issue #33).
+  const assigneeOptions = WithCurrentOption(
+    assignees.map((u) => ({ Value: u.Id, Label: u.Name })),
+    ticket.AssigneeId,
+    ticket.AssigneeName
+  );
+  const categoryOptions = WithCurrentOption(
+    categories.map((c) => ({ Value: c.Id, Label: `${c.Name} (${c.UnitName})` })),
+    ticket.CategoryId,
+    `${ticket.CategoryName} (${ticket.UnitName})`
+  );
 
   function OpenAction(action: PendingAction) {
+    setNotice(null);
     setActionNote("");
     setActionErrors(undefined);
     setPending(action);
@@ -146,6 +171,7 @@ export function TicketDetailPage() {
       else if (pending.Kind === "priority") updated = await Api.Send("PUT", `/tickets/${ticket.Id}/priority`, { Priority: pending.Priority });
       else if (pending.Kind === "assign") updated = await Api.Send("PUT", `/tickets/${ticket.Id}/assign`, { AssigneeId: pending.AssigneeId });
       else if (pending.Kind === "category") updated = await Api.Send("PUT", `/tickets/${ticket.Id}/category`, { CategoryId: pending.CategoryId, Note: actionNote || null });
+      else if (pending.Kind === "cancel") updated = await Api.Send("POST", `/tickets/${ticket.Id}/cancel`, { Note: actionNote });
       else updated = await Api.Send("POST", `/tickets/${ticket.Id}/reopen`, { Note: actionNote });
       setTicket(updated);
       setPending(null);
@@ -160,8 +186,8 @@ export function TicketDetailPage() {
     }
   }
 
-  const needsNote = pending?.Kind === "status" ? StatusesRequiringNote.includes(pending.Status) : pending?.Kind === "reopen";
-  const showNote = pending?.Kind === "status" || pending?.Kind === "category" || pending?.Kind === "reopen";
+  const needsNote = pending?.Kind === "status" ? StatusesRequiringNote.includes(pending.Status) : pending?.Kind === "reopen" || pending?.Kind === "cancel";
+  const showNote = pending?.Kind === "status" || pending?.Kind === "category" || pending?.Kind === "reopen" || pending?.Kind === "cancel";
   const dialogTitle =
     pending?.Kind === "status"
       ? `Ubah status menjadi ${TicketStatusLabels[pending.Status]}?`
@@ -171,7 +197,9 @@ export function TicketDetailPage() {
           ? "Ubah petugas tiket?"
           : pending?.Kind === "category"
             ? "Pindahkan kategori tiket?"
-            : "Buka kembali tiket?";
+            : pending?.Kind === "cancel"
+              ? "Batalkan tiket ini?"
+              : "Buka kembali tiket?";
 
   return (
     <div className="space-y-5">
@@ -249,7 +277,14 @@ export function TicketDetailPage() {
                 )
               )}
             </ol>
-            {!ticket.IsContentHidden && !isFinal && <CommentForm Ticket={ticket} IsHandler={isHandler} OnPosted={Load} />}
+            {!ticket.IsContentHidden && !isFinal && <CommentForm
+                Ticket={ticket}
+                IsHandler={isHandler}
+                OnPosted={async () => {
+                  setNotice(null);
+                  await Load();
+                }}
+              />}
           </div>
         </div>
 
@@ -298,9 +333,9 @@ export function TicketDetailPage() {
                   onChange={(e) => OpenAction({ Kind: "assign", AssigneeId: e.target.value ? Number(e.target.value) : null })}
                 >
                   <option value="">Belum ditugaskan</option>
-                  {assignees.map((u) => (
-                    <option key={u.Id} value={u.Id}>
-                      {u.Name}
+                  {assigneeOptions.map((o) => (
+                    <option key={o.Value} value={o.Value} disabled={o.Disabled}>
+                      {o.Label}
                     </option>
                   ))}
                 </select>
@@ -318,13 +353,23 @@ export function TicketDetailPage() {
               <div>
                 <label className="label">Pindah kategori</label>
                 <select className="input" value={ticket.CategoryId} onChange={(e) => OpenAction({ Kind: "category", CategoryId: Number(e.target.value) })}>
-                  {categories.map((c) => (
-                    <option key={c.Id} value={c.Id}>
-                      {c.Name} ({c.UnitName})
+                  {categoryOptions.map((o) => (
+                    <option key={o.Value} value={o.Value} disabled={o.Disabled}>
+                      {o.Label}
                     </option>
                   ))}
                 </select>
               </div>
+            </div>
+          )}
+
+          {canCancel && (
+            <div className="card space-y-3 p-5">
+              <h2 className="font-semibold text-slate-900">Belum diproses petugas</h2>
+              <p className="text-sm text-slate-500">Masalah sudah teratasi atau salah kirim? Anda dapat membatalkan tiket selama masih berstatus Terbuka.</p>
+              <button className="btn-danger w-full" onClick={() => OpenAction({ Kind: "cancel" })}>
+                Batalkan Tiket
+              </button>
             </div>
           )}
 
@@ -359,9 +404,11 @@ export function TicketDetailPage() {
             ? "Tiket akan diteruskan ke unit kategori baru. Batas SLA tidak berubah."
             : pending?.Kind === "reopen"
               ? "Tiket akan kembali berstatus Diproses."
+              : pending?.Kind === "cancel"
+                ? "Tiket akan ditutup dan tidak diproses unit. Tuliskan alasan pembatalan."
               : "Perubahan ini akan tercatat di riwayat tiket."
         }
-        Danger={pending?.Kind === "status" && pending.Status === "REJECTED"}
+        Danger={(pending?.Kind === "status" && pending.Status === "REJECTED") || pending?.Kind === "cancel"}
         Busy={busy}
         OnCancel={() => setPending(null)}
         OnConfirm={RunAction}

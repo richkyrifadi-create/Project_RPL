@@ -36,3 +36,13 @@ export function ShouldResumeAfterReply(input: { Status: TicketStatus; IsReporter
 export function CountsAsFirstResponse(input: { Role: UserRole; IsInternal: boolean; HasFirstResponse: boolean }): boolean {
   return input.Role !== "STUDENT" && !input.IsInternal && !input.HasFirstResponse;
 }
+
+/** Pelapor boleh membatalkan tiketnya sendiri selama belum diproses staf (status Terbuka) (issue #36). */
+export function CanCancel(input: { Status: TicketStatus; IsReporter: boolean }): RuleResult {
+  if (!input.IsReporter) return Deny("Hanya pelapor yang dapat membatalkan tiket");
+  if (input.Status !== "OPEN") return Deny("Tiket hanya dapat dibatalkan selama masih berstatus Terbuka");
+  return Allow();
+}
+
+/** Catatan riwayat saat pelapor membatalkan tiket. */
+export const CancelNote = (reason: string) => `Dibatalkan oleh pelapor: ${reason.trim()}`;

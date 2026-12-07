@@ -1,0 +1,15 @@
+Regresi skrip verifikasi putaran sebelumnya + putaran ini (2026-12-07T09:55:34Z); setiap skrip dijalankan pada database yang baru di-seed.
+== node docs/e2e-test.mjs (database baru di-seed)
+42 lulus, 0 gagal
+== node docs/mvp-penyempurnaan/verify-user-stories.mjs (database baru di-seed)
+29 PASS, 0 FAIL
+== node docs/security/verify-security.mjs (database baru di-seed)
+Hasil: 39 PASS, 0 FAIL
+== node docs/mvp-final/verify-tambahan.mjs (database baru di-seed)
+20 PASS, 0 FAIL
+== node docs/mvp-v1/verify-fitur-1.mjs (database baru di-seed)
+13 PASS, 0 FAIL
+== node docs/mvp-v1/verify-fitur-2.mjs (database baru di-seed)
+13 PASS, 0 FAIL
+== node docs/review-desember/verify-review.mjs (database baru di-seed)
+Hasil: 27 PASS, 0 FAIL

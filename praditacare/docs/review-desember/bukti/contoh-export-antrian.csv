@@ -1,0 +1,6 @@
+﻿Nomor;Judul;Kategori;Unit;Pelapor;Prioritas;Status;SLA;Dibuat;Batas SLA;Selesai;Petugas;Lokasi
+PC-2026-000003;Minta akses Wi-Fi untuk laptop baru;Wi-Fi & Jaringan;IT;Andi Wijaya;Rendah;Ditolak;SLA Terpenuhi;2026-12-03 12:56;2026-12-03 20:56;;;
+PC-2026-000004;Lupa password email kampus;Akun & Email Kampus;IT;Siti Rahmawati;Sedang;Selesai;SLA Terpenuhi;2026-12-04 16:56;2026-12-05 16:56;2026-12-05 12:56;Agus Setiawan;
+PC-2026-000013;Wi-Fi gedung B sering terputus;Wi-Fi & Jaringan;IT;Budi Santoso;Tinggi;Terbuka;Sesuai Jadwal;2026-12-07 14:56;2026-12-07 22:56;;;Gedung B Lantai 3
+PC-2026-000014;Lupa password LMS;Akun & Email Kampus;IT;Budi Santoso;Sedang;Ditutup;Dibatalkan Pelapor;2026-12-07 16:56;2026-12-08 16:56;;;
+PC-2026-000015;Email kampus penuh;Akun & Email Kampus;IT;Budi Santoso;Mendesak;Terbuka;Sesuai Jadwal;2026-12-07 16:56;2026-12-08 16:56;;;
