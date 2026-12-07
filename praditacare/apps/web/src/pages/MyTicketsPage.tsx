@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FormatDate, TicketStatusLabels, TicketStatusValues, type PagedResponse, type Ticket, type TicketStatus } from "@praditacare/shared";
+import { FormatDate, MyTicketsEmptyState, TicketStatusLabels, TicketStatusValues, type PagedResponse, type Ticket, type TicketStatus } from "@praditacare/shared";
 import { Api, ApiError } from "../api/Client";
 import { SlaBadge, StatusBadge } from "../components/Badges";
 import { EmptyState, ErrorState, Pagination, Spinner } from "../components/Ui";
@@ -21,6 +21,12 @@ export function MyTicketsPage() {
       .then(setData)
       .catch((err) => setError(err instanceof ApiError ? err.message : "Gagal memuat tiket"));
   }, [status, page, reloadKey]);
+
+  const empty = MyTicketsEmptyState({ Status: status });
+  const ResetFilters = () => {
+    setStatus("");
+    setPage(1);
+  };
 
   return (
     <div className="space-y-5">
@@ -56,12 +62,18 @@ export function MyTicketsPage() {
           <Spinner />
         ) : data.Items.length === 0 ? (
           <EmptyState
-            Title="Belum ada tiket"
-            Description="Ada kendala akademik, keuangan, fasilitas, IT, atau butuh konseling? Kirim tiket dan unit terkait akan membantu."
+            Title={empty.Title}
+            Description={empty.Description}
             Action={
-              <Link to="/tiket-baru" className="btn-primary">
-                Buat Tiket
-              </Link>
+              empty.IsFiltered ? (
+                <button className="btn-secondary" onClick={ResetFilters}>
+                  Tampilkan semua tiket
+                </button>
+              ) : (
+                <Link to="/tiket-baru" className="btn-primary">
+                  Buat Tiket
+                </Link>
+              )
             }
           />
         ) : (
