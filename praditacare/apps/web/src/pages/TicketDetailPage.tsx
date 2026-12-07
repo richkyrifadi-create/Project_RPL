@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import {
   FormatDateTime,
   GetRemainingText,
+  CanCancel,
   CanReopen,
   LowRatingThreshold,
   ValidateFeedbackComment,
@@ -36,7 +37,8 @@ type PendingAction =
   | { Kind: "priority"; Priority: TicketPriority }
   | { Kind: "assign"; AssigneeId: number | null }
   | { Kind: "category"; CategoryId: number }
-  | { Kind: "reopen" };
+  | { Kind: "reopen" }
+  | { Kind: "cancel" };
 
 function Attachments({ Items }: { Items: TicketAttachment[] }) {
   if (!Items.length) return null;
@@ -139,6 +141,7 @@ export function TicketDetailPage() {
   const isReporter = ticket.IsMine;
   const isActive = !["RESOLVED", "CLOSED", "REJECTED"].includes(ticket.Status);
   const canReopen = isReporter && CanReopen(ticket).Allowed;
+  const canCancel = CanCancel({ Status: ticket.Status, IsReporter: isReporter }).Allowed;
   // Petugas/kategori yang sudah nonaktif tetap ditampilkan agar dropdown tidak menunjukkan nilai lain (issue #33).
   const assigneeOptions = WithCurrentOption(
     assignees.map((u) => ({ Value: u.Id, Label: u.Name })),
@@ -168,6 +171,7 @@ export function TicketDetailPage() {
       else if (pending.Kind === "priority") updated = await Api.Send("PUT", `/tickets/${ticket.Id}/priority`, { Priority: pending.Priority });
       else if (pending.Kind === "assign") updated = await Api.Send("PUT", `/tickets/${ticket.Id}/assign`, { AssigneeId: pending.AssigneeId });
       else if (pending.Kind === "category") updated = await Api.Send("PUT", `/tickets/${ticket.Id}/category`, { CategoryId: pending.CategoryId, Note: actionNote || null });
+      else if (pending.Kind === "cancel") updated = await Api.Send("POST", `/tickets/${ticket.Id}/cancel`, { Note: actionNote });
       else updated = await Api.Send("POST", `/tickets/${ticket.Id}/reopen`, { Note: actionNote });
       setTicket(updated);
       setPending(null);
@@ -182,8 +186,8 @@ export function TicketDetailPage() {
     }
   }
 
-  const needsNote = pending?.Kind === "status" ? StatusesRequiringNote.includes(pending.Status) : pending?.Kind === "reopen";
-  const showNote = pending?.Kind === "status" || pending?.Kind === "category" || pending?.Kind === "reopen";
+  const needsNote = pending?.Kind === "status" ? StatusesRequiringNote.includes(pending.Status) : pending?.Kind === "reopen" || pending?.Kind === "cancel";
+  const showNote = pending?.Kind === "status" || pending?.Kind === "category" || pending?.Kind === "reopen" || pending?.Kind === "cancel";
   const dialogTitle =
     pending?.Kind === "status"
       ? `Ubah status menjadi ${TicketStatusLabels[pending.Status]}?`
@@ -193,7 +197,9 @@ export function TicketDetailPage() {
           ? "Ubah petugas tiket?"
           : pending?.Kind === "category"
             ? "Pindahkan kategori tiket?"
-            : "Buka kembali tiket?";
+            : pending?.Kind === "cancel"
+              ? "Batalkan tiket ini?"
+              : "Buka kembali tiket?";
 
   return (
     <div className="space-y-5">
@@ -357,6 +363,16 @@ export function TicketDetailPage() {
             </div>
           )}
 
+          {canCancel && (
+            <div className="card space-y-3 p-5">
+              <h2 className="font-semibold text-slate-900">Belum diproses petugas</h2>
+              <p className="text-sm text-slate-500">Masalah sudah teratasi atau salah kirim? Anda dapat membatalkan tiket selama masih berstatus Terbuka.</p>
+              <button className="btn-danger w-full" onClick={() => OpenAction({ Kind: "cancel" })}>
+                Batalkan Tiket
+              </button>
+            </div>
+          )}
+
           {isReporter && ticket.Status === "RESOLVED" && (
             <div className="card space-y-4 p-5">
               <h2 className="font-semibold text-slate-900">Tiket sudah diselesaikan</h2>
@@ -388,9 +404,11 @@ export function TicketDetailPage() {
             ? "Tiket akan diteruskan ke unit kategori baru. Batas SLA tidak berubah."
             : pending?.Kind === "reopen"
               ? "Tiket akan kembali berstatus Diproses."
+              : pending?.Kind === "cancel"
+                ? "Tiket akan ditutup dan tidak diproses unit. Tuliskan alasan pembatalan."
               : "Perubahan ini akan tercatat di riwayat tiket."
         }
-        Danger={pending?.Kind === "status" && pending.Status === "REJECTED"}
+        Danger={(pending?.Kind === "status" && pending.Status === "REJECTED") || pending?.Kind === "cancel"}
         Busy={busy}
         OnCancel={() => setPending(null)}
         OnConfirm={RunAction}

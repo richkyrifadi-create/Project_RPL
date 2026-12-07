@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CanComment, CanReopen, CountsAsFirstResponse, ResolveCommentInternal, ShouldResumeAfterReply } from "./ReporterInteractionRules.js";
+import { CancelNote, CanCancel, CanComment, CanReopen, CountsAsFirstResponse, ResolveCommentInternal, ShouldResumeAfterReply } from "./ReporterInteractionRules.js";
 
 const Now = new Date("2026-11-10T12:00:00Z");
 const DaysAgo = (d: number) => new Date(Now.getTime() - d * 86400000);
@@ -67,5 +67,22 @@ describe("US3 ResolveCommentInternal & CountsAsFirstResponse", () => {
     expect(CountsAsFirstResponse({ Role: "STAFF", IsInternal: true, HasFirstResponse: false })).toBe(false);
     expect(CountsAsFirstResponse({ Role: "STAFF", IsInternal: false, HasFirstResponse: true })).toBe(false);
     expect(CountsAsFirstResponse({ Role: "STUDENT", IsInternal: false, HasFirstResponse: false })).toBe(false);
+  });
+});
+
+describe("Fitur #36 CanCancel: pelapor membatalkan tiket", () => {
+  it("pelapor boleh membatalkan tiket yang masih Terbuka", () => {
+    expect(CanCancel({ Status: "OPEN", IsReporter: true }).Allowed).toBe(true);
+  });
+  it("tiket yang sudah diproses, selesai, atau final tidak bisa dibatalkan", () => {
+    for (const Status of ["IN_PROGRESS", "WAITING_REPORTER", "RESOLVED", "CLOSED", "REJECTED"] as const) {
+      expect(CanCancel({ Status, IsReporter: true })).toEqual({ Allowed: false, Reason: "Tiket hanya dapat dibatalkan selama masih berstatus Terbuka" });
+    }
+  });
+  it("bukan pelapor tidak bisa membatalkan", () => {
+    expect(CanCancel({ Status: "OPEN", IsReporter: false }).Allowed).toBe(false);
+  });
+  it("catatan riwayat memuat alasan pelapor", () => {
+    expect(CancelNote("  WiFi sudah normal ")).toBe("Dibatalkan oleh pelapor: WiFi sudah normal");
   });
 });

@@ -77,6 +77,10 @@ export const ReopenTicketSchema = z.object({
   Note: RequiredText("Alasan", 5, 1000)
 });
 
+export const CancelTicketSchema = z.object({
+  Note: RequiredText("Alasan pembatalan", 5, 1000)
+});
+
 export const FeedbackSchema = z
   .object({
     Rating: z.coerce.number({ error: "Rating wajib dipilih" }).int().min(1, "Rating 1 sampai 5").max(5, "Rating 1 sampai 5"),

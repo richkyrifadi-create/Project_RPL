@@ -5,6 +5,9 @@ import {
   AssigneeChangeNote,
   AssignTicketSchema,
   CalculateDueAt,
+  CancelNote,
+  CancelTicketSchema,
+  CanCancel,
   CanComment,
   CanGiveFeedback,
   CanReopen,
@@ -298,6 +301,23 @@ TicketRoutes.post(
     if (!reopen.Allowed) throw Conflict(reopen.Reason);
     await prisma.$transaction((tx) =>
       ApplyStatusChange(tx, { Ticket: ticket, ToStatus: "IN_PROGRESS", ChangedById: user.Id, Note: req.body.Note, Extra: { ResolvedAt: null } })
+    );
+    res.json(MapTicket(await LoadTicket(Id, user), user));
+  })
+);
+
+TicketRoutes.post(
+  "/:Id/cancel",
+  RequireRole("STUDENT"),
+  ValidateBody(CancelTicketSchema),
+  Handle(async (req, res) => {
+    const user = GetAuthUser(req);
+    const { Id } = IdParamSchema.parse(req.params);
+    const ticket = await LoadTicket(Id, user);
+    const cancel = CanCancel({ Status: ticket.Status, IsReporter: ticket.ReporterId === user.Id });
+    if (!cancel.Allowed) throw Conflict(cancel.Reason);
+    await prisma.$transaction((tx) =>
+      ApplyStatusChange(tx, { Ticket: ticket, ToStatus: "CLOSED", ChangedById: user.Id, Note: CancelNote(req.body.Note) })
     );
     res.json(MapTicket(await LoadTicket(Id, user), user));
   })
