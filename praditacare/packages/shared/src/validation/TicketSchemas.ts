@@ -3,6 +3,7 @@ import { StatusesRequiringNote } from "../constants/TicketStatusTransitions.js";
 import { TicketPriorityValues } from "../enums/TicketPriority.js";
 import { TicketStatusValues } from "../enums/TicketStatus.js";
 import { ValidateFeedbackComment } from "../rules/FeedbackRules.js";
+import { TicketTextLimits } from "../utils/CharCount.js";
 import { LocationMaxLength, LocationMinLength, NormalizeLocation } from "../utils/TicketLocation.js";
 import { BooleanLike, RequiredText } from "./Common.js";
 
@@ -21,8 +22,8 @@ const CheckDateRange = (data: { From?: string; To?: string }, ctx: z.RefinementC
 };
 
 export const CreateTicketSchema = z.object({
-  Title: RequiredText("Judul", 5, 200),
-  Description: RequiredText("Deskripsi", 10, 5000),
+  Title: RequiredText("Judul", TicketTextLimits.Title.Min, TicketTextLimits.Title.Max),
+  Description: RequiredText("Deskripsi", TicketTextLimits.Description.Min, TicketTextLimits.Description.Max),
   CategoryId: z.coerce.number({ error: "Kategori wajib dipilih" }).int().positive("Kategori wajib dipilih"),
   Location: LocationField,
   Priority: z.enum(TicketPriorityValues, { error: "Prioritas tidak valid" }).default("MEDIUM"),

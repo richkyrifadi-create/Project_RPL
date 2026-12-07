@@ -4,6 +4,7 @@ import {
   CreateTicketSchema,
   TicketPriorityLabels,
   TicketPriorityValues,
+  TicketTextLimits,
   ValidateUploadFiles,
   ValidateTicketLocation,
   type Category,
@@ -11,7 +12,7 @@ import {
   type TicketPriority
 } from "@praditacare/shared";
 import { Api, ApiError } from "../api/Client";
-import { Alert, EmptyState, ErrorMessage, ErrorState, FieldError, Spinner } from "../components/Ui";
+import { Alert, CharCounter, EmptyState, ErrorMessage, ErrorState, FieldError, Spinner } from "../components/Ui";
 
 function FormatSla(hours: number) {
   return hours >= 24 && hours % 24 === 0 ? `${hours / 24} hari` : `${hours} jam`;
@@ -158,7 +159,15 @@ export function CreateTicketPage() {
           <label className="label" htmlFor="title">
             Judul
           </label>
-          <input id="title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Contoh: Wi-Fi gedung B sering putus" />
+          <input
+            id="title"
+            className="input"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Contoh: Wi-Fi gedung B sering putus"
+            aria-describedby="title-count"
+          />
+          <CharCounter Id="title-count" Value={title} Limit={TicketTextLimits.Title} />
           <FieldError Errors={errors} Name="Title" />
         </div>
         <div>
@@ -171,7 +180,9 @@ export function CreateTicketPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Ceritakan kronologi, lokasi, dan apa yang sudah Anda coba."
+            aria-describedby="description-count"
           />
+          <CharCounter Id="description-count" Value={description} Limit={TicketTextLimits.Description} />
           <FieldError Errors={errors} Name="Description" />
         </div>
         <div>
