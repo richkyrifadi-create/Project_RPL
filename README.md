@@ -2,7 +2,7 @@
 
 Aplikasi web layanan bantuan dan pengaduan mahasiswa Universitas Pradita. Kode aplikasi ada di folder [`praditacare/`](praditacare/).
 
-**Dokumen penting:** [Cara menjalankan lengkap](HowToRun.md) · [Checklist MVP](checklist_mvp.md) · [Video demo](demo.mp4) · [Hasil uji security](praditacare/docs/security/HASIL-UJI-SECURITY.md) · [Log aman & penanganan error](praditacare/docs/security/LOG-AMAN-DAN-ERROR.md) · [Bukti verifikasi fresh clone](praditacare/docs/verifikasi-fresh-clone/RINGKASAN.md) · [Deploy online (VPS / Raspberry Pi)](praditacare/docs/deployment/README.md) · [Spesifikasi arsitektur](Dok_Arsitektur.md) · [Arsitektur folder kode & alasannya](praditacare/docs/ARSITEKTUR.md)
+**Dokumen penting:** [Cara menjalankan lengkap](HowToRun.md) · [Checklist MVP](checklist_mvp.md) · [Video demo](demo.mp4) · [Hasil uji security](praditacare/docs/security/HASIL-UJI-SECURITY.md) · [Log aman & penanganan error](praditacare/docs/security/LOG-AMAN-DAN-ERROR.md) · [Bukti verifikasi fresh clone](praditacare/docs/verifikasi-fresh-clone/RINGKASAN.md) · [Deploy online (VPS / Raspberry Pi)](praditacare/docs/deployment/README.md) · [Spesifikasi arsitektur](Dok_Arsitektur.md) · [Arsitektur folder kode & alasannya](praditacare/docs/ARSITEKTUR.md) · [Presentasi proyek akhir](praditacare/docs/presentasi-akhir/README.md)
 
 ---
 
