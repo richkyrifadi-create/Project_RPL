@@ -36,6 +36,7 @@ export * from "./rules/FeedbackRules.js";
 export * from "./rules/PrivacyRules.js";
 export * from "./rules/UploadRules.js";
 export * from "./rules/FileSignatureRules.js";
+export * from "./rules/TicketHandlingRules.js";
 export * from "./utils/BasePath.js";
 export * from "./utils/EscapeLike.js";
 export * from "./utils/HttpErrorMessage.js";

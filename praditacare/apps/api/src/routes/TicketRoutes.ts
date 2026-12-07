@@ -8,6 +8,7 @@ import {
   CanGiveFeedback,
   CanReopen,
   CanSeeInternalComments,
+  CheckCategoryMove,
   ChangeCategorySchema,
   ChangePrioritySchema,
   ChangeStatusSchema,
@@ -247,9 +248,13 @@ TicketRoutes.put(
     const { Id } = IdParamSchema.parse(req.params);
     const ticket = await LoadTicket(Id, user);
     EnsureNotFinal(ticket);
-    const category = await prisma.category.findFirst({ where: { Id: req.body.CategoryId, IsActive: true }, include: { Unit: true } });
-    if (!category) throw new HttpError(422, "Kategori tidak tersedia", { CategoryId: ["Kategori tidak tersedia"] });
-    if (category.Id === ticket.CategoryId) throw Conflict("Tiket sudah berada di kategori tersebut");
+    const target = await prisma.category.findUnique({ where: { Id: req.body.CategoryId }, include: { Unit: true } });
+    const move = CheckCategoryMove(target && { Id: target.Id, IsActive: target.IsActive, UnitIsActive: target.Unit.IsActive }, ticket.CategoryId);
+    if (!move.Allowed) {
+      if (target?.Id === ticket.CategoryId) throw Conflict(move.Reason);
+      throw new HttpError(422, move.Reason, { CategoryId: [move.Reason] });
+    }
+    const category = target!;
     const unitChanged = category.UnitId !== ticket.UnitId;
     const note = `Tiket dipindahkan dari ${ticket.Category.Name} (${ticket.Unit.Name}) ke ${category.Name} (${category.Unit.Name}).`;
     await prisma.$transaction([
