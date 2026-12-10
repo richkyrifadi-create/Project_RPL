@@ -57,3 +57,10 @@ describe("ChangePasswordSchema dan UserListQuerySchema", () => {
     expect(UserListQuerySchema.safeParse({ Role: "GUEST" }).success).toBe(false);
   });
 });
+
+describe("UserListQuerySchema batas kata kunci (issue #53)", () => {
+  it("kata kunci lebih dari 100 karakter ditolak", () => {
+    expect(UserListQuerySchema.safeParse({ Keyword: "a".repeat(101) }).success).toBe(false);
+    expect(UserListQuerySchema.safeParse({ Keyword: "a".repeat(100) }).success).toBe(true);
+  });
+});

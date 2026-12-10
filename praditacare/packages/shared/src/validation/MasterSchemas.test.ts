@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CategorySchema, UnitSchema } from "./MasterSchemas.js";
+import { CategoryListQuerySchema, CategorySchema, UnitSchema } from "./MasterSchemas.js";
 
 const firstErrors = (result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) => {
   const errors: Record<string, string> = {};
@@ -60,5 +60,20 @@ describe("CategorySchema (form admin kelola kategori)", () => {
   it("flag rahasia dan wajib lokasi dari string 'true'/'false'", () => {
     const parsed = CategorySchema.parse({ ...valid, IsConfidential: "true", RequiresLocation: "false" });
     expect([parsed.IsConfidential, parsed.RequiresLocation]).toEqual([true, false]);
+  });
+});
+
+describe("Validasi tambahan (issue #53)", () => {
+  const Unit = { Name: "Perpustakaan", Email: "perpus@pradita.ac.id" };
+  it("kode unit dengan spasi atau karakter HTML ditolak", () => {
+    for (const Code of ["AB CD", "<SCRIPT>", "IT'"]) expect(UnitSchema.safeParse({ ...Unit, Code }).success).toBe(false);
+  });
+  it("kode unit huruf/angka/-/_ diterima dan dijadikan huruf besar", () => {
+    expect(UnitSchema.parse({ ...Unit, Code: "lib-01_a" }).Code).toBe("LIB-01_A");
+  });
+  it("UnitId filter kategori harus bilangan bulat positif", () => {
+    expect(CategoryListQuerySchema.safeParse({ UnitId: "abc" }).success).toBe(false);
+    expect(CategoryListQuerySchema.safeParse({ UnitId: "1.5" }).success).toBe(false);
+    expect(CategoryListQuerySchema.parse({ UnitId: "3", IncludeInactive: "true" })).toEqual({ UnitId: 3, IncludeInactive: true });
   });
 });

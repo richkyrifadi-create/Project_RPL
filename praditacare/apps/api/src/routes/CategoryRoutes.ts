@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { CategorySchema, IdParamSchema } from "@praditacare/shared";
+import { CategoryListQuerySchema, CategorySchema, IdParamSchema } from "@praditacare/shared";
 import { NotFound } from "../HttpError.js";
 import { GetAuthUser, RequireRole } from "../middleware/Auth.js";
 import { Handle } from "../middleware/Handle.js";
@@ -13,8 +13,9 @@ export const CategoryRoutes = Router();
 CategoryRoutes.get(
   "/",
   Handle(async (req, res) => {
-    const includeInactive = GetAuthUser(req).Role === "ADMIN" && req.query.IncludeInactive === "true";
-    const unitId = req.query.UnitId ? Number(req.query.UnitId) : undefined;
+    const query = CategoryListQuerySchema.parse(req.query);
+    const includeInactive = GetAuthUser(req).Role === "ADMIN" && query.IncludeInactive === true;
+    const unitId = query.UnitId;
     const categories = await prisma.category.findMany({
       where: { ...(includeInactive ? {} : { IsActive: true, Unit: { IsActive: true } }), ...(unitId ? { UnitId: unitId } : {}) },
       include: { Unit: true },
