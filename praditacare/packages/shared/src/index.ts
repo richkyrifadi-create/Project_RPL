@@ -45,3 +45,4 @@ export * from "./utils/BasePath.js";
 export * from "./utils/EscapeLike.js";
 export * from "./utils/HttpErrorMessage.js";
 export * from "./utils/SessionRules.js";
+export * from "./utils/DashboardRange.js";
