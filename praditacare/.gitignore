@@ -8,3 +8,4 @@ deploy/nginx/certs
 test-results.json
 cek-online.txt
 live-login.png
+deploy/nginx/acme

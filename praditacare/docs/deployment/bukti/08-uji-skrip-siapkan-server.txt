@@ -1,0 +1,71 @@
+Uji skrip deploy sekali jalan (deploy/scripts/siapkan-server.sh) di sandbox Linux x86_64, 2026-12-07.
+Catatan: sandbox memakai image app yang sudah dibuild (stand-in node:22-bookworm karena mirror Debian diblokir) sehingga '--build' dilewati;
+Let's Encrypt sengaja gagal (domain uji praditacare-uji.example tidak publik) untuk membuktikan fallback ke self-signed.
+Jalur webroot ACME diuji terpisah: http://praditacare-uji.example/.well-known/acme-challenge/uji -> 'tantangan-ok'; nginx -s reload OK.
+
+=== [1/6] Swap 2 GB (RAM 1 GB tidak cukup untuk build)
+Swap dibuat.
+=== [2/6] Docker dan alat dasar
+Docker Compose version v5.7.1
+=== [3/6] Konfigurasi deploy/.env
+deploy/.env dibuat dengan secret dan password acak (tidak ditampilkan).
+=== [4/6] Sertifikat awal + build dan nyalakan stack (build pertama 5-15 menit di B1s)
+..+.+.....+...+....+.....+.......+.........+.....+.+...............+........+.+.....+.........+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*.......+.................+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*...+.......+...+.....+......+.+..+.......+...+...+........+..........+...........+.............+..+....+.....+....+...+..+.+..+.......+..+.+........+.........+.+..+...+....+..+.+..+..........+...+.................................+......+.........+..+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+..+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*..........+.+...+..+.........+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*.....+.............+...+...+..+...+......+..........+........+.......+...+........+.........+.............+..+...+..........+........+....+...+.....+...+...+....+......+.....+...............+.........+.......+...........+.............+...............+..+...+.+........+.+......+........+.+...........+...+.............+..+...+.............+.....+....+........+....+.....+......+.......+...+..+.......+......+..+.............+.....+....+......+........+......+....+..+...+....+..+....+.........+.....+.......+...+......+..+..........+...+.....................+.....+.+...........................+......+......+.........+............+..+..........+......+...........+.+...+......+...+............+...+...+........+.........+.+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+-----
+Sertifikat self-signed untuk praditacare-uji.example dibuat di /tmp/t/praditacare/deploy/nginx/certs (fullchain.pem, privkey.pem).
+subject=CN = praditacare-uji.example, O = PraditaCare
+notAfter=Dec  7 17:23:16 2027 GMT
+ Network praditacare_default Creating 
+ Volume praditacare_uploads Creating 
+ Volume praditacare_db-data Creating 
+ Volume praditacare_db-data Created 
+ Volume praditacare_uploads Created 
+ Network praditacare_default Created 
+ Container praditacare-db-1 Creating 
+ Container praditacare-db-1 Created 
+ Container praditacare-app-1 Creating 
+ Container praditacare-app-1 Created 
+ Container praditacare-nginx-1 Creating 
+ Container praditacare-nginx-1 Created 
+ Container praditacare-db-1 Starting 
+ Container praditacare-db-1 Started 
+ Container praditacare-db-1 Waiting 
+ Container praditacare-db-1 Healthy 
+ Container praditacare-app-1 Starting 
+ Container praditacare-app-1 Started 
+ Container praditacare-app-1 Waiting 
+ Container praditacare-app-1 Healthy 
+ Container praditacare-nginx-1 Starting 
+ Container praditacare-nginx-1 Started 
+Menunggu aplikasi sehat OK
+NAME                  IMAGE                    COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+praditacare-app-1     praditacare-app:latest   "/app/deploy/docker/…"   app       11 seconds ago   Up 5 seconds (healthy)    4000/tcp
+praditacare-db-1      mariadb:11.4             "docker-entrypoint.s…"   db        12 seconds ago   Up 11 seconds (healthy)   3306/tcp
+praditacare-nginx-1   nginx:1.27-alpine        "/docker-entrypoint.…"   nginx     11 seconds ago   Up Less than a second     0.0.0.0:80->80/tcp, 0.0.0.0:443->443/tcp
+=== [5/6] HTTPS Let's Encrypt
+Saving debug log to /var/log/letsencrypt/letsencrypt.log
+An unexpected error occurred:
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='acme-v02.api.letsencrypt.org', port=443): Max retries exceeded with url: /directory (Caused by NameResolutionError("HTTPSConnection(host='acme-v02.api.letsencrypt.org', port=443): Failed to resolve 'acme-v02.api.letsencrypt.org' ([Errno -2] Name does not resolve)"))
+Ask for help or search for solutions at https://community.letsencrypt.org. See the logfile /var/log/letsencrypt/letsencrypt.log or re-run Certbot with -v for more details.
+PERINGATAN: Let's Encrypt gagal (cek port 80 terbuka dan nama DNS benar). Sementara memakai self-signed.
+=== [6/6] Smoke test
+Cek deploy: https://praditacare-uji.example/praditacare  (2026-12-07 17:23:30 UTC)
+PASS  HTTP dialihkan ke HTTPS
+PASS  Redirect HTTP menuju alamat HTTPS yang benar
+PASS  Root / dialihkan ke /praditacare/
+PASS  /praditacare tanpa garis miring dialihkan
+PASS  Halaman utama /praditacare/ (200)
+PASS  HTML memuat aset dari /praditacare/assets/
+PASS  File JavaScript aplikasi termuat
+PASS  Route React langsung (/praditacare/login)
+PASS  API health + database (/praditacare/api/health)
+PASS  API tanpa token ditolak (401)
+PASS  Login akun demo budi@student.pradita.ac.id
+PASS  Daftar tiket dengan token (200)
+PASS  Header keamanan HSTS ada
+PASS  Versi Nginx disembunyikan
+PASS  Versi Nginx disembunyikan di port HTTP
+Hasil: 15 PASS, 0 FAIL
+Selesai. Buka: https://praditacare-uji.example/praditacare/
+Akun demo (password Pradita123!): budi@student.pradita.ac.id, staf.it@pradita.ac.id, admin@pradita.ac.id

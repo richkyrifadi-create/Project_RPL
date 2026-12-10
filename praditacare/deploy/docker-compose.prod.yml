@@ -61,6 +61,8 @@ services:
     volumes:
       - ./nginx/praditacare-docker.conf:/etc/nginx/templates/default.conf.template:ro
       - ./nginx/certs:/etc/nginx/certs:ro
+      # File tantangan Let's Encrypt (deploy/scripts/sertifikat-letsencrypt.sh).
+      - ./nginx/acme:/var/www/certbot:ro
 
 volumes:
   db-data:

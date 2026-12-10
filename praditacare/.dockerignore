@@ -9,3 +9,4 @@ docs
 deploy/nginx/certs
 **/*.log
 .git
+deploy/nginx/acme

@@ -4,6 +4,7 @@ Target: reviewer membuka aplikasi yang sudah online di **`https://<ip>/praditaca
 
 | Dokumen | Isi |
 | --- | --- |
+| [DEPLOY-AZURE.md](DEPLOY-AZURE.md) | **Langkah demi langkah untuk pemula**: VM Azure for Students, satu skrip, HTTPS Let's Encrypt gratis, perbandingan hosting gratis (Des 2026) |
 | [DEPLOY-VPS.md](DEPLOY-VPS.md) | Fresh clone sampai online di VPS: cara A Docker, cara B tanpa Docker (systemd), HTTPS, verifikasi |
 | [DEPLOY-RASPBERRY-PI.md](DEPLOY-RASPBERRY-PI.md) | Hal khusus ARM: OS 64-bit, swap, port forwarding/CGNAT, masalah umum |
 
@@ -28,7 +29,9 @@ Akun demo (bila `SEED_DEMO_DATA=true`), password semua `Pradita123!`: `budi@stud
 | [`deploy/nginx/praditacare-host.conf`](../../deploy/nginx/praditacare-host.conf) | Nginx di host untuk cara tanpa Docker |
 | [`deploy/systemd/praditacare.service`](../../deploy/systemd/praditacare.service), [`deploy/.env.systemd.example`](../../deploy/.env.systemd.example) | Service systemd + contoh `.env` produksi |
 | [`deploy/scripts/buat-sertifikat.sh`](../../deploy/scripts/buat-sertifikat.sh) | Sertifikat HTTPS self-signed untuk IP/domain |
-| [`deploy/scripts/cek-online.sh`](../../deploy/scripts/cek-online.sh) | Smoke test 13 cek lewat HTTPS + sub-path |
+| [`deploy/scripts/siapkan-server.sh`](../../deploy/scripts/siapkan-server.sh) | Deploy sekali jalan di VM Ubuntu baru: swap, Docker, `deploy/.env` acak, stack, Let's Encrypt, smoke test |
+| [`deploy/scripts/sertifikat-letsencrypt.sh`](../../deploy/scripts/sertifikat-letsencrypt.sh) | Sertifikat Let's Encrypt (webroot lewat Nginx Docker) + perpanjangan otomatis via cron |
+| [`deploy/scripts/cek-online.sh`](../../deploy/scripts/cek-online.sh) | Smoke test 15 cek lewat HTTPS + sub-path |
 | [`cek-browser-subpath.cjs`](cek-browser-subpath.cjs) | Cek browser (Playwright) 10 cek + screenshot otomatis |
 
 ## Cara kerja sub-path `/praditacare`
