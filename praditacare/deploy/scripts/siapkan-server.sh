@@ -8,7 +8,7 @@
 #   sudo bash deploy/scripts/siapkan-server.sh praditacare.southeastasia.cloudapp.azure.com
 #
 # Aman dijalankan ulang: deploy/.env yang sudah ada tidak ditimpa (secret dan password DB tetap),
-# dan Docker hanya membangun ulang bagian yang berubah. Panduan lengkap: docs/deployment/DEPLOY-AZURE.md
+# dan Docker hanya membangun ulang bagian yang berubah.
 set -euo pipefail
 HOST=${1:?Pemakaian: sudo bash deploy/scripts/siapkan-server.sh <domain-atau-IP> [email]}
 EMAIL=${2:-}
