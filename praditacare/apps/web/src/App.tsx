@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import type { UserRole } from "@praditacare/shared";
 import { HomePathFor, UseAuth } from "./auth/AuthContext";
 import { Layout } from "./components/Layout";
-import { Spinner } from "./components/Ui";
+import { ErrorState, Spinner } from "./components/Ui";
 import { AccountPage } from "./pages/AccountPage";
 import { AdminCategoriesPage } from "./pages/AdminCategoriesPage";
 import { AdminUnitsPage } from "./pages/AdminUnitsPage";
@@ -28,8 +28,18 @@ function Home() {
 }
 
 export function App() {
-  const { IsLoading } = UseAuth();
+  const { IsLoading, ConnectionError, Retry } = UseAuth();
   if (IsLoading) return <Spinner />;
+  if (ConnectionError) {
+    // Sesi tidak dihapus: setelah server pulih, "Coba lagi" langsung masuk tanpa login ulang (issue #46).
+    return (
+      <div className="mx-auto mt-16 max-w-md px-4">
+        <div className="card">
+          <ErrorState Message={ConnectionError} OnRetry={Retry} />
+        </div>
+      </div>
+    );
+  }
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
