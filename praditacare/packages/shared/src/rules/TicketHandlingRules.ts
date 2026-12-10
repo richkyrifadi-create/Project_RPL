@@ -45,3 +45,24 @@ export function AssigneeChangeNote(from: { Id: number; Name: string } | null, to
   const name = (user: { Name: string } | null) => user?.Name ?? "belum ditugaskan";
   return `Petugas diubah dari ${name(from)} ke ${name(to)}.`;
 }
+
+export interface TicketAccessViewer {
+  Id: number;
+  Role: string;
+  UnitId: number | null;
+}
+
+/**
+ * Apakah user masih boleh membuka tiket ini (sama dengan TicketScope di API): mahasiswa hanya tiketnya sendiri,
+ * staf tiket unitnya atau yang ditugaskan kepadanya, admin semua tiket.
+ * Dipakai web setelah pindah kategori: staf unit asal tidak berhak lagi melihat tiket yang pindah unit (issue #48).
+ */
+export function CanViewTicket(ticket: { ReporterId: number | null; UnitId: number; AssigneeId: number | null; IsMine?: boolean }, viewer: TicketAccessViewer): boolean {
+  if (viewer.Role === "ADMIN") return true;
+  if (viewer.Role === "STAFF") return ticket.UnitId === viewer.UnitId || ticket.AssigneeId === viewer.Id;
+  return ticket.IsMine ?? ticket.ReporterId === viewer.Id;
+}
+
+/** Pesan di antrian setelah tiket dipindahkan keluar dari unit staf. */
+export const MovedOutNotice = (ticketNumber: string, unitName: string) =>
+  `Tiket ${ticketNumber} dipindahkan ke unit ${unitName} dan kini ditangani unit tersebut.`;

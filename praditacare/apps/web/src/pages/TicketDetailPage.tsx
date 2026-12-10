@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
+  CanViewTicket,
   FormatDateTime,
+  MovedOutNotice,
   GetRemainingText,
   CanCancel,
   CanReopen,
@@ -69,6 +71,7 @@ function InfoRow({ Label, children }: { Label: string; children: ReactNode }) {
 export function TicketDetailPage() {
   const { Id } = useParams();
   const { User } = UseAuth();
+  const navigate = useNavigate();
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [comments, setComments] = useState<TicketComment[]>([]);
   const [history, setHistory] = useState<TicketStatusHistory[]>([]);
@@ -173,8 +176,13 @@ export function TicketDetailPage() {
       else if (pending.Kind === "category") updated = await Api.Send("PUT", `/tickets/${ticket.Id}/category`, { CategoryId: pending.CategoryId, Note: actionNote || null });
       else if (pending.Kind === "cancel") updated = await Api.Send("POST", `/tickets/${ticket.Id}/cancel`, { Note: actionNote });
       else updated = await Api.Send("POST", `/tickets/${ticket.Id}/reopen`, { Note: actionNote });
-      setTicket(updated);
       setPending(null);
+      if (User && !CanViewTicket(updated, User)) {
+        // Tiket pindah ke unit lain: staf unit asal tidak berhak lagi membukanya (issue #48).
+        navigate("/antrian", { state: { Notice: MovedOutNotice(updated.TicketNumber, updated.UnitName) } });
+        return;
+      }
+      setTicket(updated);
       setNotice("Perubahan berhasil disimpan.");
       await Load();
     } catch (err) {

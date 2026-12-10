@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   DateRangeError,
   FormatDateTime,
@@ -29,6 +29,9 @@ const Tabs: { Key: Tab; Label: string }[] = [
 export function StaffQueuePage() {
   const { User } = UseAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Pesan dari halaman detail, mis. setelah tiket dipindahkan ke unit lain (issue #48).
+  const [notice] = useState<string | null>((location.state as { Notice?: string } | null)?.Notice ?? null);
   const isAdmin = User?.Role === "ADMIN";
   const [tab, setTab] = useState<Tab>(isAdmin ? "all" : "none");
   const [filters, setFilters] = useState({ Status: "", Priority: "", CategoryId: "", UnitId: "", Keyword: "", From: "", To: "", SortBy: "DueAt" });
@@ -94,6 +97,7 @@ export function StaffQueuePage() {
           {exporting ? "Menyiapkan CSV..." : "Export CSV"}
         </button>
       </div>
+      {notice && <Alert Kind="success">{notice}</Alert>}
       {exportError && <Alert>{exportError}</Alert>}
       <div className="flex gap-1 overflow-x-auto border-b border-slate-200">
         {Tabs.map((t) => (
