@@ -54,5 +54,5 @@ export const ResetPasswordSchema = z.object({ NewPassword: PasswordRule });
 export const UserListQuerySchema = z.object({
   Role: z.enum(UserRoleValues).optional(),
   UnitId: z.coerce.number().int().positive().optional(),
-  Keyword: z.string().trim().optional()
+  Keyword: z.string().trim().max(100, "Kata kunci maksimal 100 karakter").optional()
 });

@@ -11,6 +11,7 @@ import {
   type UserRole
 } from "@praditacare/shared";
 import { Api, ApiError } from "../api/Client";
+import { UseAuth } from "../auth/AuthContext";
 import { Alert, ConfirmDialog, EmptyState, ErrorMessage, ErrorState, FieldError, Modal, Spinner } from "../components/Ui";
 import { ActiveBadge } from "./AdminUnitsPage";
 
@@ -27,6 +28,7 @@ interface FormState {
 const Empty: FormState = { Name: "", Email: "", Role: "STUDENT", StudentNumber: "", StudyProgram: "", UnitId: "", Password: "" };
 
 export function AdminUsersPage() {
+  const { User: CurrentUser } = UseAuth();
   const [users, setUsers] = useState<User[] | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
   const [roleFilter, setRoleFilter] = useState("");
@@ -202,19 +204,26 @@ export function AdminUsersPage() {
                     <button className="btn-secondary btn-sm mr-2" onClick={() => Open(u)}>
                       Edit
                     </button>
-                    <button
-                      className="btn-secondary btn-sm mr-2"
-                      onClick={() => {
-                        setNewPassword("");
-                        setErrors(undefined);
-                        setResetting(u);
-                      }}
-                    >
-                      Reset Password
-                    </button>
-                    <button className="btn-secondary btn-sm" onClick={() => setToggle(u)}>
-                      {u.IsActive ? "Nonaktifkan" : "Aktifkan"}
-                    </button>
+                    {/* Akun sendiri: ganti password di Akun Saya, dan tidak bisa menonaktifkan diri sendiri (issue #51). */}
+                    {u.Id === CurrentUser?.Id ? (
+                      <span className="text-xs text-slate-400">Akun Anda</span>
+                    ) : (
+                      <>
+                        <button
+                          className="btn-secondary btn-sm mr-2"
+                          onClick={() => {
+                            setNewPassword("");
+                            setErrors(undefined);
+                            setResetting(u);
+                          }}
+                        >
+                          Reset Password
+                        </button>
+                        <button className="btn-secondary btn-sm" onClick={() => setToggle(u)}>
+                          {u.IsActive ? "Nonaktifkan" : "Aktifkan"}
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}

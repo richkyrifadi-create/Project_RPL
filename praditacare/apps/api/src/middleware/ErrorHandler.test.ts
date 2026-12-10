@@ -80,6 +80,13 @@ describe("ErrorHandler (format error API yang konsisten)", () => {
     spy.mockRestore();
   });
 
+  it("relasi tidak ditemukan (Prisma P2003) menjadi 422, bukan 500 (issue #47)", async () => {
+    const { Prisma } = await import("@prisma/client");
+    const res = Run(new Prisma.PrismaClientKnownRequestError("Foreign key constraint violated", { code: "P2003", clientVersion: "6.19.3" }));
+    expect(res.StatusCode).toBe(422);
+    expect(res.Body).toEqual({ Message: "Data terkait (unit, kategori, atau user) tidak ditemukan" });
+  });
+
   it("error tak dikenal menjadi 500 tanpa membocorkan pesan internal, path dicatat tanpa query string", () => {
     const spy = vi.spyOn(Log, "Error").mockImplementation(() => undefined);
     const res = Run(new Error("detail internal: tabel Ticket hilang"));

@@ -1,0 +1,10 @@
+PASS  [#46] Database mati: pesan + tombol Coba lagi, token tetap tersimpan  -> http://localhost:5173/tiket-saya
+PASS  [#46] Setelah database pulih, Coba lagi langsung masuk tanpa login ulang  -> http://localhost:5173/tiket-saya
+PASS  [#48] Setelah pindah unit: kembali ke Antrian dengan pesan, tanpa 'Tiket tidak ditemukan'  -> http://localhost:5173/antrian
+PASS  [#50] Dashboard dibuka: semua request memakai rentang yang sama (tidak ada request ulang tanpa/ dengan tanggal lain)  -> ["/dashboard?From=2026-11-11&To=2026-12-10","/dashboard?From=2026-11-11&To=2026-12-10"]
+PASS  [#51] Baris akun sendiri tanpa tombol Reset Password/Nonaktifkan  -> 
+PASS  [#52] Antrian staf.it 360px tidak bisa digeser ke samping  -> {"scroll":360,"width":360}
+PASS  [#52] Antrian admin 320px tidak bisa digeser ke samping  -> {"scroll":320,"width":320}
+PASS  [#52] Antrian admin 768px tidak bisa digeser ke samping  -> {"scroll":768,"width":768}
+
+Hasil: 8 PASS, 0 FAIL

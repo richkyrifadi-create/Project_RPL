@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { DateRangeError, type DashboardResponse, type Unit } from "@praditacare/shared";
+import { ResolveDashboardRange, type DashboardResponse, type Unit } from "@praditacare/shared";
 import { Api, ApiError } from "../api/Client";
 import { UseAuth } from "../auth/AuthContext";
 import { Alert, EmptyState, Spinner, StatCard } from "../components/Ui";
@@ -11,8 +11,10 @@ const Rating = (v: number | null) => (v === null ? "-" : `${v.toLocaleString("id
 export function DashboardPage() {
   const { User } = UseAuth();
   const isAdmin = User?.Role === "ADMIN";
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  // Rentang default dihitung di sini dengan fungsi yang sama dengan API, jadi halaman cukup satu request (issue #50).
+  const [initialRange] = useState(() => ResolveDashboardRange(undefined, undefined, new Date()));
+  const [from, setFrom] = useState(initialRange.From ?? "");
+  const [to, setTo] = useState(initialRange.To ?? "");
   const [unitId, setUnitId] = useState("");
   const [units, setUnits] = useState<Unit[]>([]);
   const [data, setData] = useState<DashboardResponse | null>(null);
@@ -23,20 +25,23 @@ export function DashboardPage() {
   }, [isAdmin]);
 
   useEffect(() => {
-    if (from && to && from > to) {
-      setError(DateRangeError);
+    const range = ResolveDashboardRange(from || undefined, to || undefined, new Date());
+    if (range.Error !== undefined) {
+      setError(range.Error);
       return;
     }
     setData(null);
     // Hapus error lama: kalau permintaan ini berhasil, alert dari kegagalan sebelumnya tidak boleh tertinggal.
     setError(null);
-    Api.Get<DashboardResponse>("/dashboard", { From: from, To: to, UnitId: unitId })
-      .then((d) => {
-        setData(d);
-        setFrom(d.From);
-        setTo(d.To);
-      })
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Gagal memuat dashboard"));
+    // Tanggal dari respons tidak ditulis balik ke input: itu memicu request kedua dengan data yang sama (issue #50).
+    // Respons filter lama yang datang terlambat diabaikan agar tidak menimpa hasil filter terbaru.
+    let stale = false;
+    Api.Get<DashboardResponse>("/dashboard", { From: range.From, To: range.To, UnitId: unitId })
+      .then((d) => !stale && setData(d))
+      .catch((err) => !stale && setError(err instanceof ApiError ? err.message : "Gagal memuat dashboard"));
+    return () => {
+      stale = true;
+    };
   }, [from, to, unitId]);
 
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   DateRangeError,
   FormatDateTime,
@@ -29,6 +29,9 @@ const Tabs: { Key: Tab; Label: string }[] = [
 export function StaffQueuePage() {
   const { User } = UseAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Pesan dari halaman detail, mis. setelah tiket dipindahkan ke unit lain (issue #48).
+  const [notice] = useState<string | null>((location.state as { Notice?: string } | null)?.Notice ?? null);
   const isAdmin = User?.Role === "ADMIN";
   const [tab, setTab] = useState<Tab>(isAdmin ? "all" : "none");
   const [filters, setFilters] = useState({ Status: "", Priority: "", CategoryId: "", UnitId: "", Keyword: "", From: "", To: "", SortBy: "DueAt" });
@@ -94,6 +97,7 @@ export function StaffQueuePage() {
           {exporting ? "Menyiapkan CSV..." : "Export CSV"}
         </button>
       </div>
+      {notice && <Alert Kind="success">{notice}</Alert>}
       {exportError && <Alert>{exportError}</Alert>}
       <div className="flex gap-1 overflow-x-auto border-b border-slate-200">
         {Tabs.map((t) => (
@@ -111,15 +115,16 @@ export function StaffQueuePage() {
           </button>
         ))}
       </div>
-      <div className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* grid-cols-1 + min-w-0: kolom tidak melebar mengikuti lebar minimum input tanggal di layar 360px (issue #52). */}
+      <div className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <form
-          className="flex gap-2 sm:col-span-2"
+          className="flex min-w-0 gap-2 sm:col-span-2"
           onSubmit={(e) => {
             e.preventDefault();
             SetFilter("Keyword", keywordDraft);
           }}
         >
-          <input className="input" placeholder="Cari nomor, judul, deskripsi, atau lokasi..." value={keywordDraft} onChange={(e) => setKeywordDraft(e.target.value)} />
+          <input className="input min-w-0" placeholder="Cari nomor, judul, deskripsi, atau lokasi..." value={keywordDraft} onChange={(e) => setKeywordDraft(e.target.value)} />
           <button className="btn-secondary">Cari</button>
         </form>
         <select className="input" value={filters.Status} onChange={(e) => SetFilter("Status", e.target.value)}>
@@ -156,10 +161,10 @@ export function StaffQueuePage() {
             ))}
           </select>
         )}
-        <div className="flex items-center gap-2">
-          <input type="date" className="input" value={filters.From} onChange={(e) => SetFilter("From", e.target.value)} aria-label="Dari tanggal" />
+        <div className="flex min-w-0 items-center gap-2">
+          <input type="date" className="input min-w-0" value={filters.From} onChange={(e) => SetFilter("From", e.target.value)} aria-label="Dari tanggal" />
           <span className="text-slate-400">–</span>
-          <input type="date" className="input" value={filters.To} onChange={(e) => SetFilter("To", e.target.value)} aria-label="Sampai tanggal" />
+          <input type="date" className="input min-w-0" value={filters.To} onChange={(e) => SetFilter("To", e.target.value)} aria-label="Sampai tanggal" />
         </div>
         <select className="input" value={filters.SortBy} onChange={(e) => SetFilter("SortBy", e.target.value)}>
           <option value="DueAt">Urut: batas SLA terdekat</option>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AssigneeChangeNote, AssignmentReleaseReason, CheckCategoryMove, PriorityChangeNote } from "./TicketHandlingRules.js";
+import { AssigneeChangeNote, AssignmentReleaseReason, CanViewTicket, CheckCategoryMove, MovedOutNotice, PriorityChangeNote } from "./TicketHandlingRules.js";
 
 describe("CheckCategoryMove (issue #28)", () => {
   const target = { Id: 5, IsActive: true, UnitIsActive: true };
@@ -44,5 +44,24 @@ describe("Catatan perubahan prioritas & petugas (issue #35)", () => {
   it("petugas sama tidak dicatat", () => {
     expect(AssigneeChangeNote({ Id: 4, Name: "Agus" }, { Id: 4, Name: "Agus" })).toBeNull();
     expect(AssigneeChangeNote(null, null)).toBeNull();
+  });
+});
+
+describe("CanViewTicket (issue #48: staf setelah memindahkan tiket ke unit lain)", () => {
+  const Staff = { Id: 5, Role: "STAFF", UnitId: 4 };
+  it("staf unit asal tidak berhak lagi setelah tiket pindah unit", () => {
+    expect(CanViewTicket({ ReporterId: 7, UnitId: 1, AssigneeId: null }, Staff)).toBe(false);
+  });
+  it("staf tetap berhak bila tiket di unitnya atau ditugaskan kepadanya", () => {
+    expect(CanViewTicket({ ReporterId: 7, UnitId: 4, AssigneeId: null }, Staff)).toBe(true);
+    expect(CanViewTicket({ ReporterId: 7, UnitId: 1, AssigneeId: 5 }, Staff)).toBe(true);
+  });
+  it("admin selalu berhak; mahasiswa hanya tiketnya sendiri (termasuk tiket anonim lewat IsMine)", () => {
+    expect(CanViewTicket({ ReporterId: 7, UnitId: 1, AssigneeId: null }, { Id: 1, Role: "ADMIN", UnitId: null })).toBe(true);
+    expect(CanViewTicket({ ReporterId: null, UnitId: 1, AssigneeId: null, IsMine: true }, { Id: 7, Role: "STUDENT", UnitId: null })).toBe(true);
+    expect(CanViewTicket({ ReporterId: 8, UnitId: 1, AssigneeId: null }, { Id: 7, Role: "STUDENT", UnitId: null })).toBe(false);
+  });
+  it("pesan antrian menyebut nomor tiket dan unit tujuan", () => {
+    expect(MovedOutNotice("PC-2026-000014", "Akademik")).toBe("Tiket PC-2026-000014 dipindahkan ke unit Akademik dan kini ditangani unit tersebut.");
   });
 });

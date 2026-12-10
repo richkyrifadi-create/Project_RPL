@@ -111,6 +111,7 @@ model Ticket {
   @@index([ReporterId])
   @@index([AssigneeId])
   @@index([DueAt])
+  @@index([CreatedAt])
 }
 
 model TicketSequence {

@@ -5,12 +5,13 @@ import {
   GetLocationHotspots,
   GetSlaStatus,
   IsCancelledByReporter,
-  ToJakartaDateInput,
+  ResolveDashboardRange,
   type ActionCountResponse,
   type DashboardResponse,
   type DashboardSummary,
   type SlaStatus
 } from "@praditacare/shared";
+import { HttpError } from "../HttpError.js";
 import { GetAuthUser, RequireRole } from "../middleware/Auth.js";
 import { Handle } from "../middleware/Handle.js";
 import { prisma } from "../Prisma.js";
@@ -59,9 +60,10 @@ DashboardRoutes.get(
   Handle(async (req, res) => {
     const user = GetAuthUser(req);
     const query = DashboardQuerySchema.parse(req.query);
-    const today = new Date();
-    const to = query.To ?? ToJakartaDateInput(today);
-    const from = query.From ?? ToJakartaDateInput(new Date(today.getTime() - 29 * 86400000));
+    // Tanggal yang kosong dilengkapi relatif terhadap tanggal yang diisi; rentang terbalik ditolak (issue #49).
+    const range = ResolveDashboardRange(query.From, query.To, new Date());
+    if (range.Error !== undefined) throw new HttpError(422, range.Error, { To: [range.Error] });
+    const { From: from, To: to } = range;
     const unitId = user.Role === "STAFF" ? user.UnitId ?? -1 : query.UnitId;
     const where: Prisma.TicketWhereInput = {
       CreatedAt: { gte: new Date(`${from}T00:00:00+07:00`), lte: new Date(`${to}T23:59:59.999+07:00`) },
