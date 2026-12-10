@@ -54,12 +54,16 @@ export function MapCategory(category: PrismaCategory & { Unit: PrismaUnit }): Ca
   };
 }
 
-export function MapAttachment(attachment: PrismaAttachment): TicketAttachment {
+/**
+ * `hideUploaderId`: id user pengunggah disembunyikan bila pengunggahnya pelapor anonim. Tanpa ini, admin dapat
+ * mencocokkan UploadedById dengan daftar user dan mengetahui siapa pelapor tiket anonim.
+ */
+export function MapAttachment(attachment: PrismaAttachment, hideUploaderId: number | null = null): TicketAttachment {
   return {
     Id: attachment.Id,
     TicketId: attachment.TicketId,
     CommentId: attachment.CommentId,
-    UploadedById: attachment.UploadedById,
+    UploadedById: hideUploaderId !== null && attachment.UploadedById === hideUploaderId ? null : attachment.UploadedById,
     FileName: attachment.FileName,
     MimeType: attachment.MimeType,
     SizeBytes: attachment.SizeBytes,
@@ -111,7 +115,7 @@ export function MapTicket(ticket: TicketWithRelations, viewer: AuthUser): Ticket
     CreatedAt: ticket.CreatedAt.toISOString(),
     UpdatedAt: ticket.UpdatedAt.toISOString(),
     Feedback: contentHidden ? null : MapFeedback(ticket.Feedback),
-    Attachments: contentHidden ? [] : ticket.Attachments.map(MapAttachment)
+    Attachments: contentHidden ? [] : ticket.Attachments.map((a) => MapAttachment(a, reporterHidden ? ticket.ReporterId : null))
   };
 }
 
@@ -126,7 +130,7 @@ export function MapComment(comment: CommentWithRelations, ticket: TicketWithRela
     Body: comment.Body,
     IsInternal: comment.IsInternal,
     CreatedAt: comment.CreatedAt.toISOString(),
-    Attachments: comment.Attachments.map(MapAttachment)
+    Attachments: comment.Attachments.map((a) => MapAttachment(a, IsReporterHidden(ticket, viewer) ? ticket.ReporterId : null))
   };
 }
 
