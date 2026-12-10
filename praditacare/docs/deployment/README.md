@@ -4,7 +4,6 @@ Target: reviewer membuka aplikasi yang sudah online di **`https://<ip>/praditaca
 
 | Dokumen | Isi |
 | --- | --- |
-| [DEPLOY-AZURE.md](DEPLOY-AZURE.md) | **Langkah demi langkah untuk pemula**: VM Azure for Students, satu skrip, HTTPS Let's Encrypt gratis, perbandingan hosting gratis (Des 2026) |
 | [DEPLOY-VPS.md](DEPLOY-VPS.md) | Fresh clone sampai online di VPS: cara A Docker, cara B tanpa Docker (systemd), HTTPS, verifikasi |
 | [DEPLOY-RASPBERRY-PI.md](DEPLOY-RASPBERRY-PI.md) | Hal khusus ARM: OS 64-bit, swap, port forwarding/CGNAT, masalah umum |
 
