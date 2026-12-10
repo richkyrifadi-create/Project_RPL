@@ -33,6 +33,7 @@ export * from "./utils/FormatDate.js";
 export * from "./utils/TicketLocation.js";
 export * from "./utils/LocationHotspots.js";
 export * from "./rules/RuleResult.js";
+export * from "./rules/AccountRules.js";
 export * from "./rules/TicketCreationRules.js";
 export * from "./rules/StatusChangeRules.js";
 export * from "./rules/ReporterInteractionRules.js";

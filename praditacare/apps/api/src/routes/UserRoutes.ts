@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { Router } from "express";
-import { AssignmentReleaseReason, CreateUserSchema, EscapeLike, FinalStatuses, IdParamSchema, ResetPasswordSchema, UpdateUserSchema, UserListQuerySchema } from "@praditacare/shared";
+import { AssignmentReleaseReason, CanResetPassword, CreateUserSchema, EscapeLike, FinalStatuses, IdParamSchema, ResetPasswordSchema, UpdateUserSchema, UserListQuerySchema } from "@praditacare/shared";
 import type { z } from "zod";
 import { HttpError, NotFound } from "../HttpError.js";
 import { GetAuthUser } from "../middleware/Auth.js";
@@ -100,6 +100,8 @@ UserRoutes.post(
   ValidateBody(ResetPasswordSchema),
   Handle(async (req, res) => {
     const { Id } = IdParamSchema.parse(req.params);
+    const allowed = CanResetPassword(Id, GetAuthUser(req).Id);
+    if (!allowed.Allowed) throw new HttpError(409, allowed.Reason);
     if (!(await prisma.user.findUnique({ where: { Id } }))) throw NotFound("User");
     await prisma.user.update({ where: { Id }, data: { PasswordHash: await bcrypt.hash(req.body.NewPassword, 10), PasswordChangedAt: new Date() } });
     res.json({ Message: "Password berhasil direset" });
