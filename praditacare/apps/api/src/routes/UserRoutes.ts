@@ -8,6 +8,7 @@ import { Handle } from "../middleware/Handle.js";
 import { ValidateBody } from "../middleware/Validate.js";
 import { prisma } from "../Prisma.js";
 import { MapUser } from "../services/Mappers.js";
+import { EnsureUnitExists } from "../services/MasterData.js";
 
 export const UserRoutes = Router();
 
@@ -48,8 +49,10 @@ UserRoutes.post(
   "/",
   ValidateBody(CreateUserSchema),
   Handle(async (req, res) => {
+    const data = NormalizeUser(req.body);
+    if (data.UnitId) await EnsureUnitExists(data.UnitId);
     const user = await prisma.user.create({
-      data: { ...NormalizeUser(req.body), PasswordHash: await bcrypt.hash(req.body.Password, 10) },
+      data: { ...data, PasswordHash: await bcrypt.hash(req.body.Password, 10) },
       include: { Unit: true }
     });
     res.status(201).json(MapUser(user));
@@ -65,6 +68,7 @@ UserRoutes.put(
     const before = await prisma.user.findUnique({ where: { Id } });
     if (!before) throw NotFound("User");
     const data = NormalizeUser(req.body);
+    if (data.UnitId) await EnsureUnitExists(data.UnitId);
     if (Id === admin.Id && (data.IsActive === false || data.Role !== "ADMIN")) {
       throw new HttpError(409, "Anda tidak dapat menonaktifkan atau menurunkan peran akun sendiri");
     }

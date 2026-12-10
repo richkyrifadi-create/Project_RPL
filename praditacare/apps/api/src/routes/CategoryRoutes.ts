@@ -1,11 +1,12 @@
 import { Router } from "express";
 import { CategorySchema, IdParamSchema } from "@praditacare/shared";
-import { HttpError, NotFound } from "../HttpError.js";
+import { NotFound } from "../HttpError.js";
 import { GetAuthUser, RequireRole } from "../middleware/Auth.js";
 import { Handle } from "../middleware/Handle.js";
 import { ValidateBody } from "../middleware/Validate.js";
 import { prisma } from "../Prisma.js";
 import { MapCategory } from "../services/Mappers.js";
+import { EnsureUnitExists } from "../services/MasterData.js";
 
 export const CategoryRoutes = Router();
 
@@ -33,17 +34,12 @@ CategoryRoutes.get(
   })
 );
 
-async function EnsureUnit(unitId: number) {
-  const unit = await prisma.unit.findUnique({ where: { Id: unitId } });
-  if (!unit) throw new HttpError(422, "Unit tidak ditemukan", { UnitId: ["Unit tidak ditemukan"] });
-}
-
 CategoryRoutes.post(
   "/",
   RequireRole("ADMIN"),
   ValidateBody(CategorySchema),
   Handle(async (req, res) => {
-    await EnsureUnit(req.body.UnitId);
+    await EnsureUnitExists(req.body.UnitId);
     const category = await prisma.category.create({ data: req.body, include: { Unit: true } });
     res.status(201).json(MapCategory(category));
   })
@@ -56,7 +52,7 @@ CategoryRoutes.put(
   Handle(async (req, res) => {
     const { Id } = IdParamSchema.parse(req.params);
     if (!(await prisma.category.findUnique({ where: { Id } }))) throw NotFound("Kategori");
-    await EnsureUnit(req.body.UnitId);
+    await EnsureUnitExists(req.body.UnitId);
     const category = await prisma.category.update({ where: { Id }, data: req.body, include: { Unit: true } });
     res.json(MapCategory(category));
   })

@@ -41,6 +41,10 @@ export function ErrorHandler(err: unknown, req: Request, res: Response<ErrorResp
   if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
     return res.status(409).json(DuplicateMessage(err.meta?.target));
   }
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
+    // Relasi (foreign key) menunjuk data yang tidak ada: kesalahan input, bukan error server (issue #47).
+    return res.status(422).json({ Message: "Data terkait (unit, kategori, atau user) tidak ditemukan" });
+  }
   if (err instanceof SyntaxError && "body" in err) return res.status(400).json({ Message: "Format JSON tidak valid" });
   if ((err as { type?: string }).type === "entity.too.large") return res.status(413).json({ Message: "Data yang dikirim terlalu besar" });
   const prismaCode = (err as { code?: unknown; errorCode?: unknown }).code ?? (err as { errorCode?: unknown }).errorCode;
