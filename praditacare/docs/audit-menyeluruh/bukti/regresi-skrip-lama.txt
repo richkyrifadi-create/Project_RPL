@@ -1,0 +1,9 @@
+# Regresi skrip verifikasi putaran sebelumnya (DB di-seed ulang sebelum tiap skrip), 10 Des 2026
+== reg-e2e: 42 lulus, 0 gagal
+== reg-tambahan: 20 PASS, 0 FAIL
+== reg-verify-fitur-1: 13 PASS, 0 FAIL
+== reg-verify-fitur-2: 13 PASS, 0 FAIL
+== reg-verify-user-stories: 29 PASS, 0 FAIL
+== reg-review: Hasil: 27 PASS, 0 FAIL
+== reg-ui-review: Hasil: 16 PASS, 0 FAIL
+== reg-security: Hasil: 39 PASS, 0 FAIL

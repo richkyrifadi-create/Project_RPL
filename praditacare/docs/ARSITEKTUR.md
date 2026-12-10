@@ -331,17 +331,18 @@ Bagian ini sengaja ditulis supaya keputusan di atas bisa dipertanggungjawabkan, 
 | `models/*` | Bentuk JSON yang dikirim API (PascalCase). Kontrak antara backend dan frontend. Tidak ada `PasswordHash`. |
 | `dto/*` | Bentuk request/response: `LoginResponse`, `PagedResponse<T>`, `DashboardResponse`, `ErrorResponse`. |
 | `validation/*` | Skema Zod. Backend memakainya di `ValidateBody`; frontend untuk validasi form sebelum kirim. Pesan error berbahasa Indonesia. |
-| `rules/*` | Aturan per user story: `TicketCreationRules`, `StatusChangeRules`, `ReporterInteractionRules`, `FeedbackRules`, `PrivacyRules`, `UploadRules`, `FileSignatureRules`, `TicketHandlingRules` (pindah kategori, catatan perubahan, lepas penugasan staf; review Desember). |
+| `rules/*` | Aturan per user story: `TicketCreationRules`, `StatusChangeRules`, `ReporterInteractionRules`, `FeedbackRules`, `PrivacyRules`, `UploadRules`, `FileSignatureRules`, `TicketHandlingRules` (pindah kategori, catatan perubahan, lepas penugasan staf; review Desember; `CanViewTicket` sama dengan `TicketScope` API), `AccountRules` (admin tidak mereset password akun sendiri). |
 | `constants/TicketStatusTransitions.ts` | Tabel alur status yang boleh dilakukan staf/admin, status yang wajib catatan, batas 7 hari. |
 | `utils/GetSlaStatus.ts` | Satu-satunya tempat aturan SLA (ON_TRACK, AT_RISK, OVERDUE, MET, BREACHED, CANCELLED). Ambang Berisiko memakai rentang SLA tiket (`DueAt - CreatedAt`). Dipakai backend dan frontend. |
 | `utils/TicketCsv.ts`, `utils/CharCount.ts`, `utils/EmptyStateText.ts`, `utils/SelectOptions.ts` | Fungsi murni untuk fitur review Desember: export CSV, penghitung karakter, teks daftar kosong, pilihan dropdown nonaktif. |
 | `utils/FormatDate.ts` | Menampilkan waktu UTC dalam zona `Asia/Jakarta`. |
+| `utils/DashboardRange.ts`, `utils/SessionRules.ts` | Rentang tanggal default dashboard yang sama di web dan API; aturan kapan sesi login dianggap tidak berlaku (hanya 401). Audit 10 Desember. |
 
 ### apps/api
 
 | Bagian | Fungsi |
 | --- | --- |
-| `prisma/schema.prisma` | Model database. Nama field PascalCase sama dengan JSON. Index untuk filter umum (UnitId+Status, DueAt). |
+| `prisma/schema.prisma` | Model database. Nama field PascalCase sama dengan JSON. Index untuk filter umum (UnitId+Status, DueAt, CreatedAt). |
 | `prisma/seed.ts` | Data contoh. Timeline tiket (history, komentar, feedback) dibuat konsisten dengan waktu mundur dari sekarang. |
 | `middleware/Auth.ts` | `Authenticate` memverifikasi JWT dan memuat user aktif ke `req.AuthUser`. `RequireRole(...)` menolak peran yang tidak cocok (403). |
 | `middleware/Validate.ts` | Menjalankan skema Zod pada body; gagal -> 422. |
@@ -350,6 +351,7 @@ Bagian ini sengaja ditulis supaya keputusan di atas bisa dipertanggungjawabkan, 
 | `middleware/Handle.ts` | Pembungkus handler async agar error otomatis diteruskan ke `ErrorHandler`. |
 | `services/TicketService.ts` | `TicketScope` (filter hak akses per peran), `LoadTicket`, `NextTicketNumber`, `ApplyStatusChange` (ubah status + tulis history dalam satu transaksi). |
 | `services/Mappers.ts` | Mengubah entitas Prisma ke model shared sambil menyaring data (pelapor anonim, tiket rahasia dari admin). |
+| `services/MasterData.ts` | Pemeriksaan data master yang dipakai lebih dari satu route (unit harus ada sebelum dipakai kategori atau staf). |
 | `services/Includes.ts` | Daftar relasi Prisma yang selalu dimuat untuk tiket/komentar, agar mapper selalu menerima bentuk yang sama. |
 | `services/Health.ts`, `StaticFiles.ts` | Cek kesehatan (termasuk database) dan aturan cache file web hasil build. |
 | `security/*` | `SafeLog` (log terstruktur tanpa data sensitif), `AttemptLimiter` (batas percobaan login), `ConfigChecks` (tolak config lemah di production). |

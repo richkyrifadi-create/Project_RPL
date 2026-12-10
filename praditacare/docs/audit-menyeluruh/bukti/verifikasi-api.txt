@@ -1,0 +1,17 @@
+PASS  [#45] admin: UploadedById lampiran pelapor anonim disembunyikan  -> [null,null]
+PASS  [#45] staf IT: UploadedById lampiran pelapor anonim disembunyikan  -> [null,null]
+PASS  [#45] Pelapor sendiri tetap melihat id pengunggah  -> 7
+PASS  [#47] Buat staf dengan unit tidak ada -> 422 (bukan 500)  -> 422 Unit tidak ditemukan
+PASS  [#47] Ubah staf ke unit tidak ada -> 422  -> 422 Unit tidak ditemukan
+PASS  [#49] Hanya Sampai=2025-01-01 -> Dari dihitung dari Sampai  -> 200 2024-12-03..2025-01-01
+PASS  [#49] Hanya Dari di masa depan -> 422 rentang terbalik  -> 422 Tanggal awal tidak boleh setelah tanggal akhir
+PASS  [#49] Tanpa tanggal tetap 30 hari terakhir  -> 2026-11-11..2026-12-10 total=14
+PASS  [#51] Admin reset password akun sendiri -> 409  -> 409 Gunakan menu Akun Saya untuk mengganti password akun sendiri
+PASS  [#51] Sesi admin tetap berlaku  -> 200
+PASS  [#51] Reset password user lain tetap bisa  -> 200
+PASS  [#53] Filter kategori UnitId=abc -> 422  -> 422
+PASS  [#53] Kata kunci user 5000 karakter -> 422  -> 422
+PASS  [#53] Kode unit dengan spasi/HTML -> 422  -> 422 {"Code":["Kode unit hanya boleh huruf, angka, tanda - atau _ (tanpa spasi)"]}
+PASS  [#53] Kode unit valid tetap diterima (huruf besar)  -> 201 PERPUS
+
+Hasil: 15 PASS, 0 FAIL
