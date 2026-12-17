@@ -12,7 +12,7 @@ Target: reviewer membuka aplikasi yang sudah online di **`https://<ip>/praditaca
 | Lingkungan | URL | Status |
 | --- | --- | --- |
 | Uji lokal (sandbox, Docker + Nginx HTTPS) | `https://127.0.0.1/praditacare/` | Lulus semua cek (lihat bukti di bawah) |
-| Server publik (VPS / Raspberry Pi) | `https://<IP-server>/praditacare/` | Diisi setelah deploy ke server milik tim |
+| **Server publik: VM Azure for Students** (East Asia, Standard_B2ats_v2, Ubuntu 24.04) | **https://praditacare.eastasia.cloudapp.azure.com/praditacare/** | Online sejak 2026-12-17. Smoke test 15 PASS, 0 FAIL; HTTPS Let's Encrypt; login, buat tiket, lampiran, antrian staf dicek manual (lihat bukti 11–13) |
 
 Akun demo (bila `SEED_DEMO_DATA=true`), password semua `Pradita123!`: `budi@student.pradita.ac.id` (mahasiswa), `staf.it@pradita.ac.id` (staf IT), `admin@pradita.ac.id` (admin). Halaman login juga punya tombol akun demo.
 
@@ -57,6 +57,11 @@ Semua dijalankan pada 2026-11-04 di sandbox Linux x86_64 (Node 22, Docker 29, Ng
 | 5 | [05-cek-browser-subpath.txt](bukti/05-cek-browser-subpath.txt) | Cek browser **10 PASS, 0 FAIL**: login 3 peran, navigasi, upload lampiran, deep link, logout, tanpa error konsol, semua request tetap di sub-path |
 | 6 | [06-uji-security-lewat-nginx.txt](bukti/06-uji-security-lewat-nginx.txt) | Uji security PR #5 dijalankan lewat Nginx HTTPS: **39 PASS, 0 FAIL** |
 | 7 | [07-jalur-tanpa-docker.txt](bukti/07-jalur-tanpa-docker.txt) | Cara tanpa Docker (Nginx host + Node + MariaDB): `nginx -t` lulus, unit systemd valid, smoke test 13/13, browser 10/10 |
+| 8 | [08-uji-skrip-siapkan-server.txt](bukti/08-uji-skrip-siapkan-server.txt) | Uji skrip deploy sekali jalan di sandbox: 15 PASS, 0 FAIL |
+| 9 | [11-azure-smoke-test-15-pass.png](bukti/screenshots/11-azure-smoke-test-15-pass.png) | **Server Azure 2026-12-17**: `siapkan-server.sh` selesai, smoke test **15 PASS, 0 FAIL** |
+| 10 | [12-azure-https-koneksi-aman.png](bukti/screenshots/12-azure-https-koneksi-aman.png) | Browser: "Connection is secure" (sertifikat Let's Encrypt) |
+| 11 | [13-azure-tiket-dengan-lampiran.png](bukti/screenshots/13-azure-tiket-dengan-lampiran.png) | Tiket mahasiswa dengan lampiran dibuat di server online; tampil di antrian staf IT; lampiran terunduh dan terbuka (dicek Richky) |
+| 12 | [09](bukti/screenshots/09-pratinjau-lampiran-detail.png), [10](bukti/screenshots/10-pratinjau-lampiran-besar.png) | Pratinjau lampiran gambar (PR #58), diuji di mode production |
 
 Catatan jujur tentang uji sandbox: sandbox tidak bisa mengakses mirror Debian dan terkena batas unduh Docker Hub, sehingga base image `node:22-bookworm-slim` diganti stand-in `node:22-bookworm` (sudah berisi OpenSSL). `Dockerfile` di repo tidak diubah. Sandbox juga tidak memakai systemd sebagai PID 1, jadi perintah `ExecStart` dijalankan manual dengan `.env` yang sama. Deploy ke server publik belum dilakukan karena menunggu server milik tim.
 
