@@ -29,9 +29,11 @@ Hal yang perlu diperhatikan:
 - **CORS tidak perlu diubah**: perangkat teman hanya bicara ke Vite (port 5173), dan Vite yang meneruskan `/api` ke API di laptop. Port 4000 tidak perlu dibuka.
 - Jangan pakai mode production (`npm start`) untuk cara ini: di mode itu browser meminta HTTPS, sehingga dibuka lewat `http://192.168…` tampilannya bisa rusak.
 
-### Opsi B: online di VM Azure (kredit Azure for Students)
+### Opsi B (disarankan): online di VM Azure
 
-Paket deploy sudah siap: Docker Compose (MariaDB + app + Nginx HTTPS) di `https://<ip-vm>/praditacare`. Ikuti [`docs/deployment/DEPLOY-VPS.md`](../deployment/DEPLOY-VPS.md) (VM Ubuntu 24.04, buka port 22/80/443). Kelebihannya penguji bisa mencoba dari mana saja tanpa laptop Richky menyala. Karena sertifikatnya self-signed, browser penguji akan menampilkan peringatan; klik Advanced → lanjutkan.
+Sudah online sejak 17 Desember 2026: **https://praditacare.eastasia.cloudapp.azure.com/praditacare/**
+
+Penguji cukup membuka tautan itu dari HP/laptop mana saja (tidak perlu Wi-Fi yang sama, laptop Richky tidak perlu menyala). HTTPS memakai sertifikat Let's Encrypt, jadi tidak ada peringatan browser.
 
 ## 2. Akun untuk penguji
 
