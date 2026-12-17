@@ -68,6 +68,19 @@ export const Api = {
     const payload = body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body);
     return (await Request(path, { method, body: payload })).json();
   },
+  /**
+   * Ambil file (dengan token login) sebagai data URL untuk pratinjau gambar.
+   * Data URL dipakai, bukan blob:, karena CSP default helmet hanya mengizinkan img-src 'self' data:.
+   */
+  async FetchDataUrl(path: string): Promise<string> {
+    const blob = await (await Request(path)).blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new ApiError(0, "Gagal membaca lampiran."));
+      reader.readAsDataURL(blob);
+    });
+  },
   async Download(path: string, fileName: string): Promise<void> {
     const blob = await (await Request(path)).blob();
     const url = URL.createObjectURL(blob);

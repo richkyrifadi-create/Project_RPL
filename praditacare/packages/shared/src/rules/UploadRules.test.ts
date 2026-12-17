@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ValidateUploadFiles } from "./UploadRules.js";
+import { IsPreviewableImage, ValidateUploadFiles } from "./UploadRules.js";
 
 const MB = 1024 * 1024;
 const pdf = (name = "bukti.pdf", size = 1000) => ({ name, type: "application/pdf", size });
@@ -39,5 +39,18 @@ describe("ValidateUploadFiles (lampiran tiket & komentar)", () => {
   it("menolak file melebihi batas MB, tepat di batas diterima", () => {
     expect(ValidateUploadFiles([pdf("besar.pdf", 5 * MB + 1)], 5)).toBe('File "besar.pdf" melebihi batas 5 MB.');
     expect(ValidateUploadFiles([pdf("pas.pdf", 5 * MB)], 5)).toBeNull();
+  });
+});
+
+describe("IsPreviewableImage (pratinjau lampiran gambar)", () => {
+  it("JPG dan PNG bisa dipratinjau, termasuk huruf besar/spasi", () => {
+    expect(IsPreviewableImage("image/jpeg")).toBe(true);
+    expect(IsPreviewableImage("image/png")).toBe(true);
+    expect(IsPreviewableImage(" IMAGE/PNG ")).toBe(true);
+  });
+  it("PDF dan jenis lain tidak dipratinjau (tetap diunduh)", () => {
+    expect(IsPreviewableImage("application/pdf")).toBe(false);
+    expect(IsPreviewableImage("image/svg+xml")).toBe(false);
+    expect(IsPreviewableImage("")).toBe(false);
   });
 });

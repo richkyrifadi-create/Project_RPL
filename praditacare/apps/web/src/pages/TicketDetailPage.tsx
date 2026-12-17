@@ -5,6 +5,7 @@ import {
   FormatDateTime,
   MovedOutNotice,
   GetRemainingText,
+  IsPreviewableImage,
   CanCancel,
   CanReopen,
   LowRatingThreshold,
@@ -28,7 +29,7 @@ import {
 import { Api, ApiError } from "../api/Client";
 import { UseAuth } from "../auth/AuthContext";
 import { PriorityText, SlaBadge, StatusBadge } from "../components/Badges";
-import { Alert, ConfirmDialog, ErrorState, FieldError, Spinner } from "../components/Ui";
+import { Alert, ConfirmDialog, ErrorState, FieldError, Modal, Spinner } from "../components/Ui";
 
 const NoticeDurationMs = 5000;
 
@@ -42,19 +43,78 @@ type PendingAction =
   | { Kind: "reopen" }
   | { Kind: "cancel" };
 
+function DownloadAttachment(a: TicketAttachment) {
+  Api.Download(`/attachments/${a.Id}/download`, a.FileName).catch((e) => window.alert(e instanceof Error ? e.message : "Gagal mengunduh lampiran"));
+}
+
+/** Gambar JPG/PNG langsung tampil sebagai thumbnail; klik untuk melihat ukuran penuh. */
+function ImageAttachment({ Item, OnOpen }: { Item: TicketAttachment; OnOpen: (src: string) => void }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    Api.FetchDataUrl(`/attachments/${Item.Id}/download`)
+      .then((url) => active && setSrc(url))
+      .catch(() => active && setFailed(true));
+    return () => {
+      active = false;
+    };
+  }, [Item.Id]);
+  return (
+    <figure className="w-40 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+      <button type="button" className="block h-28 w-full" onClick={() => src && OnOpen(src)} disabled={!src} title={`Lihat ${Item.FileName}`}>
+        {src ? (
+          <img src={src} alt={Item.FileName} className="h-28 w-full object-cover" />
+        ) : (
+          <span className="flex h-28 items-center justify-center text-xs text-slate-400">{failed ? "Gagal memuat gambar" : "Memuat..."}</span>
+        )}
+      </button>
+      <figcaption className="flex items-center justify-between gap-1 px-2 py-1 text-xs text-slate-600">
+        <span className="truncate" title={Item.FileName}>{Item.FileName}</span>
+        <button type="button" className="shrink-0 text-brand-600 hover:underline" onClick={() => DownloadAttachment(Item)}>
+          Unduh
+        </button>
+      </figcaption>
+    </figure>
+  );
+}
+
 function Attachments({ Items }: { Items: TicketAttachment[] }) {
+  const [preview, setPreview] = useState<{ Src: string; Item: TicketAttachment } | null>(null);
+  const closePreview = useCallback(() => setPreview(null), []);
   if (!Items.length) return null;
   return (
-    <div className="mt-2 flex flex-wrap gap-2">
-      {Items.map((a) => (
-        <button
-          key={a.Id}
-          className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700 hover:bg-slate-200"
-          onClick={() => Api.Download(`/attachments/${a.Id}/download`, a.FileName).catch((e) => window.alert(e instanceof Error ? e.message : "Gagal mengunduh lampiran"))}
-        >
-          📎 {a.FileName} <span className="text-slate-400">({Math.ceil(a.SizeBytes / 1024)} KB)</span>
-        </button>
-      ))}
+    <div className="mt-2 flex flex-wrap items-start gap-2">
+      {Items.map((a) =>
+        IsPreviewableImage(a.MimeType) ? (
+          <ImageAttachment key={a.Id} Item={a} OnOpen={(src) => setPreview({ Src: src, Item: a })} />
+        ) : (
+          <button
+            key={a.Id}
+            className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700 hover:bg-slate-200"
+            onClick={() => DownloadAttachment(a)}
+          >
+            📎 {a.FileName} <span className="text-slate-400">({Math.ceil(a.SizeBytes / 1024)} KB)</span>
+          </button>
+        )
+      )}
+      <Modal
+        Open={preview !== null}
+        Title={preview?.Item.FileName ?? ""}
+        OnClose={closePreview}
+        Footer={
+          <>
+            <button className="btn-secondary" onClick={closePreview}>
+              Tutup
+            </button>
+            <button className="btn-primary" onClick={() => preview && DownloadAttachment(preview.Item)}>
+              Unduh
+            </button>
+          </>
+        }
+      >
+        {preview && <img src={preview.Src} alt={preview.Item.FileName} className="mx-auto max-h-[60vh] w-auto rounded" />}
+      </Modal>
     </div>
   );
 }
