@@ -27,3 +27,11 @@ export function ValidateUploadFiles(files: readonly UploadCandidate[], maxFileMb
   }
   return null;
 }
+
+/** Jenis gambar yang ditampilkan sebagai pratinjau di detail tiket (PDF tetap diunduh). */
+const PreviewableImageTypes = ["image/jpeg", "image/png"] as const;
+
+/** true bila lampiran berupa gambar JPG/PNG sehingga bisa langsung dilihat tanpa diunduh. */
+export function IsPreviewableImage(mimeType: string): boolean {
+  return (PreviewableImageTypes as readonly string[]).includes(mimeType.trim().toLowerCase());
+}
