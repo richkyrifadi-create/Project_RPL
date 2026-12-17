@@ -1,0 +1,15 @@
+ ✓ packages/shared/src/utils/SessionRules.test.ts > IsSessionRejected (issue #46: jangan logout saat server sementara mati) > 401 berarti sesi tidak berlaku: token dihapus 1ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > IsSessionRejected (issue #46: jangan logout saat server sementara mati) > status 0 adalah gangguan/penolakan lain: token tetap disimpan 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > IsSessionRejected (issue #46: jangan logout saat server sementara mati) > status 500 adalah gangguan/penolakan lain: token tetap disimpan 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > IsSessionRejected (issue #46: jangan logout saat server sementara mati) > status 502 adalah gangguan/penolakan lain: token tetap disimpan 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > IsSessionRejected (issue #46: jangan logout saat server sementara mati) > status 503 adalah gangguan/penolakan lain: token tetap disimpan 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > IsSessionRejected (issue #46: jangan logout saat server sementara mati) > status 504 adalah gangguan/penolakan lain: token tetap disimpan 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > IsSessionRejected (issue #46: jangan logout saat server sementara mati) > status 429 adalah gangguan/penolakan lain: token tetap disimpan 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > IsSessionRejected (issue #46: jangan logout saat server sementara mati) > status 403 adalah gangguan/penolakan lain: token tetap disimpan 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > TokenChangeActionFor (403 di Kelola Pengguna saat tab lain login dengan akun lain) > tab lain login dengan akun lain: sesi tab ini dimuat ulang dari server 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > TokenChangeActionFor (403 di Kelola Pengguna saat tab lain login dengan akun lain) > tab lain login padahal tab ini belum login: sesi dimuat 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > TokenChangeActionFor (403 di Kelola Pengguna saat tab lain login dengan akun lain) > tab lain logout: tab ini ikut logout 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > TokenChangeActionFor (403 di Kelola Pengguna saat tab lain login dengan akun lain) > localStorage dikosongkan seluruhnya: tab ini ikut logout 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > TokenChangeActionFor (403 di Kelola Pengguna saat tab lain login dengan akun lain) > perubahan key lain di localStorage diabaikan 0ms
+ ✓ packages/shared/src/utils/SessionRules.test.ts > TokenChangeActionFor (403 di Kelola Pengguna saat tab lain login dengan akun lain) > token sama (tidak berubah) diabaikan 0ms
+      Tests  14 passed (14)
