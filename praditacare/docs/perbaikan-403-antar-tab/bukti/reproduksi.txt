@@ -1,0 +1,7 @@
+$ node docs/perbaikan-403-antar-tab/reproduksi-dua-tab.cjs SEBELUM   (kode main 7adac18)
+SEBELUM tab A (admin) sebelum: http://localhost:5173/admin/user OK
+SEBELUM tab A setelah tab B login staf: http://localhost:5173/admin/user 403 "Anda tidak memiliki akses untuk aksi ini" | menu User terlihat: true
+
+$ node docs/perbaikan-403-antar-tab/reproduksi-dua-tab.cjs SESUDAH   (dengan perbaikan)
+SESUDAH tab A (admin) sebelum: http://localhost:5173/admin/user OK
+SESUDAH tab A setelah tab B login staf: http://localhost:5173/antrian tidak ada 403 | menu User terlihat: false

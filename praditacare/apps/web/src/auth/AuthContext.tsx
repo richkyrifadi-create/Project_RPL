@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { IsSessionRejected, ServerUnavailableMessage, type LoginRequest, type LoginResponse, type User } from "@praditacare/shared";
+import { IsSessionRejected, ServerUnavailableMessage, TokenChangeActionFor, type LoginRequest, type LoginResponse, type User } from "@praditacare/shared";
 import { Api, ApiError, GetToken, OnUnauthorized, TokenKey } from "../api/Client";
 
 interface AuthState {
@@ -55,6 +55,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     OnUnauthorized(Logout);
     LoadSession();
   }, [Logout, LoadSession]);
+
+  useEffect(() => {
+    // Token dipakai bersama semua tab: ikuti login/logout dari tab lain agar menu dan token selalu milik akun yang sama.
+    const HandleStorage = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage) return;
+      const action = TokenChangeActionFor(event.key, TokenKey, event.oldValue, event.newValue);
+      if (action === "Logout") setUser(null);
+      if (action === "Reload") LoadSession();
+    };
+    window.addEventListener("storage", HandleStorage);
+    return () => window.removeEventListener("storage", HandleStorage);
+  }, [LoadSession]);
 
   const Login = useCallback(async (request: LoginRequest) => {
     const response = await Api.Send<LoginResponse>("POST", "/auth/login", request);
